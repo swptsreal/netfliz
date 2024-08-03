@@ -3,6 +3,7 @@ import { useAuthedContext } from './authedContext'
 import { useAppContext } from './appContext'
 import { useQuery } from '@apollo/client'
 import { GET_USER_PROFILES } from '../api/graphql/profile'
+import { useSelector } from 'react-redux'
 
 const ProfileContext = createContext({})
 
@@ -10,6 +11,9 @@ export const useProfileContext = () => useContext(ProfileContext)
 
 const ProfileContextProvider = ({ children }) => {
     const { authedLogin, authedUser } = useAuthedContext()
+    const { user } = useSelector(
+        (state) => state.loginReducer
+    )
     const { isRequesting } = useAppContext()
 
     const [editProfile, setEditProfile] = useState(false)
@@ -22,11 +26,11 @@ const ProfileContextProvider = ({ children }) => {
         error: profileError
     } = useQuery(GET_USER_PROFILES, {
         variables: {
-            userId: authedUser?.id
+            id: user?.id
         }
     })
 
-    console.log('profileData', profileData)
+    console.log('user', user)
 
     const contexValue = useMemo(
         () => ({
