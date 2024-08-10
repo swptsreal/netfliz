@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client'
 
 export const GET_USER_PROFILES = gql`
-    query GetAllProfileByUserId($userId: ID!) {
-        getAllProfileByUserId(userId: $userId) {
+    query GetAllProfileByUserId($id: ID!) {
+        getAllProfileByUserId(id: $id) {
             id
             userId
             name
