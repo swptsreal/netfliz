@@ -1,11 +1,12 @@
 import { gql } from '@apollo/client'
 
 export const GET_MOVIES = gql`
-    query GetAllMovies {
-        getAllMovie {
+    query GetAllMovies($page: Int,  $pageSize: Int, $sort: String, $filter: String) {
+        getAllMovie(page: $page, pageSize: $pageSize, sort: $sort, filter: $filter) {
             id
             title
             year
+            trailer
             rated
             released
             runtime
@@ -36,6 +37,7 @@ export const GET_MOVIE_BY_CATEGORY = gql`
                 id
                 title
                 year
+                trailer
                 rated
                 released
                 runtime
@@ -56,5 +58,11 @@ export const GET_MOVIE_BY_CATEGORY = gql`
                 images
             }
         }
+    }
+`
+
+export const UPDATE_MOVIE = gql`
+    mutation UpdateMovie($movieId: ID!, $movie: MovieInput!) {
+        updateMovie(movieId: $movieId, movie: $movie)
     }
 `

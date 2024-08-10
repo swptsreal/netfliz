@@ -25,7 +25,6 @@ const AuthedContextProvider = ({ children }) => {
 
     useEffect(() => {
         if (loginSuccess && email) {
-            debugger
             const token = localStorage.getItem('jwtToken')
             const cookieToken = Cookies.get('accessToken')
 
