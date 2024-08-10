@@ -15,7 +15,14 @@ export const useMovieContext = () => {
 }
 
 const MovieProvider = ({ children }) => {
-    const { data, loading, error, refetch } = useQuery(GET_MOVIES)
+    const { data, loading, error, refetch } = useQuery(GET_MOVIES, {
+        variables: {
+            page: 1,
+            pageSize: 20,
+            filter: null,
+            sort: null
+        }
+    })
     const [currentMovie, setCurrentMovie] = useState({})
     const [openEditModal, setOpenEditModal] = useState(false)
 

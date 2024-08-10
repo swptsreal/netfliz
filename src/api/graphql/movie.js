@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client'
 
 export const GET_MOVIES = gql`
-    query GetAllMovies {
-        getAllMovie {
+    query GetAllMovies($page: Int,  $pageSize: Int, $sort: String, $filter: String) {
+        getAllMovie(page: $page, pageSize: $pageSize, sort: $sort, filter: $filter) {
             id
             title
             year
