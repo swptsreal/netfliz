@@ -16,6 +16,7 @@ const ProfileContextProvider = ({ children }) => {
     )
     const { isRequesting } = useAppContext()
 
+    const [formMode, setFormMode] = useState('add')
     const [editProfile, setEditProfile] = useState(false)
     const [currProfile, setCurrProfile] = useState(null)
     const [isEditing, setIsEditing] = useState(false)
@@ -23,14 +24,13 @@ const ProfileContextProvider = ({ children }) => {
     const {
         data: profileData,
         loading: profileLoading,
-        error: profileError
+        error: profileError,
+        refetch: refetchProfile
     } = useQuery(GET_USER_PROFILES, {
         variables: {
             id: user?.id
         }
     })
-
-    console.log('user', user)
 
     const contexValue = useMemo(
         () => ({
@@ -40,7 +40,10 @@ const ProfileContextProvider = ({ children }) => {
             setCurrProfile,
             isEditing,
             setIsEditing,
-            profiles: profileData?.getAllProfileByUserId
+            profiles: profileData?.getAllProfileByUserId,
+            refetchProfile,
+            formMode,
+            setFormMode
         }),
         [
             editProfile,
@@ -49,7 +52,8 @@ const ProfileContextProvider = ({ children }) => {
             setCurrProfile,
             isEditing,
             setIsEditing,
-            profileData
+            profileData,
+            formMode
         ]
     )
 
