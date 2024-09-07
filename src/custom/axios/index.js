@@ -15,6 +15,14 @@ export const Netlfiz_axios = axios.create({
     }
 })
 
+export const Netfliz_file = axios.create({
+    baseURL: `${BASE_PATH}/api/v1/file`,
+    headers: {
+        'Content-Type': 'multipart/form-data',
+        Authorization: getLocalJwtToken()
+    }
+})
+
 export const updateLocalJwtToken = (accessToken) => {
     Cookies.set('accessToken', accessToken, {
         expires: 30,

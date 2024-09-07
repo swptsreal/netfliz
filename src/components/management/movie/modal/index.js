@@ -6,65 +6,76 @@ import {
     Flex,
     Form,
     Input,
+    message,
     Modal,
     Row,
     Select,
     Spin,
-    Tooltip,
-    Typography,
-    Upload
+    Tooltip
 } from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import dayjs from 'dayjs'
-import { UPDATE_MOVIE } from '../../../../api/graphql/movie'
+import { CREATE_MOVIE, UPDATE_MOVIE } from '../../../../api/graphql/movie'
 import { useMutation } from '@apollo/client'
 import { GenreSelect } from '../components/GenreSelect'
-import { message } from 'antd'
 import _ from 'lodash'
+import { FORM_KEYS } from '../../../../constants/formKeys'
+import UploadImages from '../../../common/UploadImages'
 
 const UpdateMovieModal = () => {
-    const { openEditModal, changeEditModalState, currentMovie, refetchMovies } =
-        useMovieContext()
+    const {
+        modalMode,
+        openEditModal,
+        changeEditModalState,
+        currentMovie,
+        refetchMovies
+    } = useMovieContext()
     const [form] = Form.useForm()
     const [released, setReleased] = useState(dayjs())
 
-    const [updateMove, { loading, error }] = useMutation(UPDATE_MOVIE)
+    const [createMovie, { loading: createLoading }] = useMutation(CREATE_MOVIE)
+    const [updateMove, { loading: updateLoading, error }] =
+        useMutation(UPDATE_MOVIE)
 
     const delayFn = _.debounce((values) => {
-        updateMove({
-            variables: {
-                movieId: currentMovie?.id,
-                movie: {
-                    title: values.title,
-                    genre: values.genre,
-                    rated: values.rated,
-                    year: dayjs(released).format('YYYY'),
-                    released: dayjs(released).format('YYYY-MM-DD'),
-                    runtime: values.runtime,
-                    director: values.director,
-                    writer: values.writer,
-                    actors: values.actors,
-                    plot: values.plot,
-                    languages: values.languages,
-                    country: values.country,
-                    awards: values.awards,
-                    poster: currentMovie?.poster,
-                    metascore: Number(values.metascore),
-                    imdbRating: values.imdbRating,
-                    imdbVotes: values.imdbVotes,
-                    type: values.type,
-                    trailer: values.trailer,
-                    response: true,
-                    images: currentMovie?.images
+        const movieUpdate = {
+            title: values?.title,
+            genre: values?.genre,
+            rated: values?.rated,
+            year: dayjs(released).format('YYYY'),
+            released: dayjs(released).format('YYYY-MM-DD'),
+            runtime: values?.runtime,
+            director: values?.director,
+            writer: values?.writer,
+            actors: values?.actors,
+            plot: values?.plot,
+            languages: values?.languages,
+            country: values?.country,
+            awards: values?.awards,
+            poster: currentMovie?.poster,
+            metascore: Number(values?.metascore),
+            imdbRating: values?.imdbRating,
+            imdbVotes: values?.imdbVotes,
+            type: values?.type,
+            trailer: values?.trailer,
+            response: true,
+            images: currentMovie?.images
+        }
+
+        if (modalMode === FORM_KEYS.UPDATE) {
+            updateMove({
+                variables: {
+                    movieId: currentMovie?.id,
+                    movie: movieUpdate
                 }
-            }
-        })
-            .then((r) => {
-                console.log('r', r)
-                changeEditModalState({})
-                message.success('Movie updated successfully').then((r) => r)
             })
-            .finally(() => refetchMovies())
+                .then((r) => {
+                    console.log('r', r)
+                    changeEditModalState({})
+                    message.success('Movie updated successfully').then((r) => r)
+                })
+                .finally(() => refetchMovies())
+        }
     }, 500)
 
     const onFinish = (values) => {
@@ -84,7 +95,9 @@ const UpdateMovieModal = () => {
 
     return (
         <Modal
-            title="Update Movie"
+            title={
+                modalMode === FORM_KEYS.CREATE ? 'Add Movie' : 'Update Movie'
+            }
             open={openEditModal}
             onOk={() => changeEditModalState({})}
             onCancel={() => changeEditModalState({})}
@@ -100,13 +113,10 @@ const UpdateMovieModal = () => {
                 <Row gutter={16}>
                     <Col span={6}>
                         <Flex vertical>
-                            <Upload
-                                listType="picture-card"
-                                showUploadList={false}
-                            >
-                                <div>Upload</div>
-                            </Upload>
-                            <Typography.Text>Upload Poster</Typography.Text>
+                            <UploadImages
+                                images={currentMovie?.poster}
+                                form={form}
+                            />
                         </Flex>
                     </Col>
                     <Col span={6}>
@@ -119,7 +129,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Title"
-                                value={currentMovie.title}
+                                value={currentMovie?.title}
                             />
                         </Form.Item>
 
@@ -137,7 +147,7 @@ const UpdateMovieModal = () => {
                         >
                             <Select
                                 placeholder="Rated"
-                                value={currentMovie.rated}
+                                value={currentMovie?.rated}
                             >
                                 <Select.Option value="G">G</Select.Option>
                                 <Select.Option value="PG">PG</Select.Option>
@@ -180,7 +190,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Language"
-                                value={currentMovie.language}
+                                value={currentMovie?.language}
                             />
                         </Form.Item>
                         <Form.Item
@@ -195,7 +205,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input.TextArea
                                 placeholder="Plot"
-                                value={currentMovie.plot}
+                                value={currentMovie?.plot}
                             />
                         </Form.Item>
                     </Col>
@@ -212,7 +222,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Runtime"
-                                value={currentMovie.runtime}
+                                value={currentMovie?.runtime}
                                 suffix={
                                     <Tooltip title="Length of movie (minutes)">
                                         <span>min</span>
@@ -232,7 +242,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Director"
-                                value={currentMovie.director}
+                                value={currentMovie?.director}
                             />
                         </Form.Item>
                         <Form.Item
@@ -247,7 +257,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Writer"
-                                value={currentMovie.writer}
+                                value={currentMovie?.writer}
                             />
                         </Form.Item>
                         <Form.Item
@@ -262,7 +272,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Actors"
-                                value={currentMovie.actors}
+                                value={currentMovie?.actors}
                             />
                         </Form.Item>
                         <Form.Item
@@ -277,7 +287,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Country"
-                                value={currentMovie.country}
+                                value={currentMovie?.country}
                             />
                         </Form.Item>
                         <Form.Item
@@ -292,7 +302,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Awards"
-                                value={currentMovie.awards}
+                                value={currentMovie?.awards}
                             />
                         </Form.Item>
                     </Col>
@@ -300,7 +310,7 @@ const UpdateMovieModal = () => {
                         <Form.Item label="Metascore" name="metascore">
                             <Input
                                 placeholder="Metascore"
-                                value={currentMovie.metascore}
+                                value={currentMovie?.metascore}
                                 suffix={
                                     <Tooltip title="Metascore rating">
                                         <span>score</span>
@@ -311,7 +321,7 @@ const UpdateMovieModal = () => {
                         <Form.Item label="Imdb Rating" name="imdbRating">
                             <Input
                                 placeholder="Imdb Rating"
-                                value={currentMovie.imdbRating}
+                                value={currentMovie?.imdbRating}
                                 suffix={
                                     <Tooltip title="Imdb rating">
                                         <span>rating</span>
@@ -322,7 +332,7 @@ const UpdateMovieModal = () => {
                         <Form.Item label="Imdb Votes" name="imdbVotes">
                             <Input
                                 placeholder="Imdb Votes"
-                                value={currentMovie.imdbVotes}
+                                value={currentMovie?.imdbVotes}
                                 suffix={
                                     <Tooltip title="Imdb votes">
                                         <span>votes</span>
@@ -342,7 +352,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Type"
-                                value={currentMovie.type}
+                                value={currentMovie?.type}
                             />
                         </Form.Item>
                         <Form.Item
@@ -357,7 +367,7 @@ const UpdateMovieModal = () => {
                         >
                             <Input
                                 placeholder="Trailer"
-                                value={currentMovie.trailer}
+                                value={currentMovie?.trailer}
                             />
                         </Form.Item>
                     </Col>
@@ -367,13 +377,13 @@ const UpdateMovieModal = () => {
                         type="primary"
                         htmlType="submit"
                         onClick={() => form.submit()}
-                        loading={loading}
+                        loading={createLoading || updateLoading}
                     >
-                        Update
+                        {modalMode === FORM_KEYS.CREATE ? 'Add' : 'Update'}
                     </Button>
                 </Flex>
             </Form>
-            {loading && <Spin spinning={loading} />}
+            <Spin spinning={createLoading || updateLoading} />
         </Modal>
     )
 }
