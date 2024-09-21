@@ -29,7 +29,8 @@ export const GET_MOVIES = gql`
             country
             awards
             poster
-            metascore
+            posterId
+            metaScore
             imdbRating
             imdbVotes
             type
@@ -60,7 +61,8 @@ export const GET_MOVIE_BY_CATEGORY = gql`
                 country
                 awards
                 poster
-                metascore
+                posterId
+                metaScore
                 imdbRating
                 imdbVotes
                 type
@@ -90,7 +92,7 @@ export const CREATE_MOVIE = gql`
             country
             awards
             poster
-            metascore
+            metaScore
             imdbRating
             imdbVotes
             type
@@ -101,7 +103,13 @@ export const CREATE_MOVIE = gql`
 `
 
 export const UPDATE_MOVIE = gql`
-    mutation UpdateMovie($movieId: ID!, $movie: MovieInput!) {
-        updateMovie(movieId: $movieId, movie: $movie)
+    mutation UpdateMovie($id: ID!, $movie: MovieInput!) {
+        updateMovie(id: $id, movie: $movie)
+    }
+`
+
+export const DELETE_MOVIE = gql`
+    mutation DeleteMovie($id: ID!) {
+        deleteMovie(id: $id)
     }
 `

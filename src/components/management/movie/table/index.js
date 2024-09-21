@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { Table } from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
-import { mapper } from './mapper'
-import { Columns } from './columns'
+import { movieMapper } from './mapper'
+import { movieColums } from './columns'
 
 const MovieTable = () => {
-    const { allMovies, loadingMovie, changeEditModalState } = useMovieContext()
+    const { allMovies, loadingMovie, changeEditModalState, setModalMode } =
+        useMovieContext()
     const [data, setData] = useState([])
     const [loading, setLoading] = useState(false)
     const [tableParams, setTableParams] = useState({
@@ -16,11 +17,12 @@ const MovieTable = () => {
     })
 
     console.log('allMovies', allMovies)
+    console.log('data', data)
 
     const fetchData = () => {
         setLoading(true)
         const delayFr = setTimeout(() => {
-            setData(mapper(allMovies))
+            setData(movieMapper(allMovies, changeEditModalState, setModalMode))
             setLoading(false)
         }, 500)
 
@@ -49,12 +51,7 @@ const MovieTable = () => {
 
     return (
         <Table
-            columns={Columns(
-                tableParams,
-                handleTableChange,
-                setData,
-                changeEditModalState
-            )}
+            columns={movieColums()}
             dataSource={data}
             pagination={tableParams.pagination}
             loading={loadingMovie || loading}

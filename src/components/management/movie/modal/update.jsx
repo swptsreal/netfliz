@@ -52,8 +52,8 @@ const UpdateMovieModal = () => {
             languages: values?.languages,
             country: values?.country,
             awards: values?.awards,
-            poster: currentMovie?.poster,
-            metascore: Number(values?.metascore),
+            posterId: values?.fileThumbnail || currentMovie?.posterId,
+            metaScore: Number(values?.metascore),
             imdbRating: values?.imdbRating,
             imdbVotes: values?.imdbVotes,
             type: values?.type,
@@ -65,7 +65,7 @@ const UpdateMovieModal = () => {
         if (modalMode === FORM_KEYS.UPDATE) {
             updateMove({
                 variables: {
-                    movieId: currentMovie?.id,
+                    id: currentMovie?.id,
                     movie: movieUpdate
                 }
             })
@@ -73,6 +73,18 @@ const UpdateMovieModal = () => {
                     console.log('r', r)
                     changeEditModalState({})
                     message.success('Movie updated successfully').then((r) => r)
+                })
+                .finally(() => refetchMovies())
+        } else {
+            createMovie({
+                variables: {
+                    movie: movieUpdate
+                }
+            })
+                .then((r) => {
+                    console.log('r', r)
+                    changeEditModalState({})
+                    message.success('Movie created successfully').then((r) => r)
                 })
                 .finally(() => refetchMovies())
         }
@@ -98,7 +110,7 @@ const UpdateMovieModal = () => {
             title={
                 modalMode === FORM_KEYS.CREATE ? 'Add Movie' : 'Update Movie'
             }
-            open={openEditModal}
+            open={modalMode !== FORM_KEYS.DELETE && openEditModal}
             onOk={() => changeEditModalState({})}
             onCancel={() => changeEditModalState({})}
             width={1300}

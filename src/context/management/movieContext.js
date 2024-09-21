@@ -33,6 +33,8 @@ const MovieProvider = ({ children }) => {
         setOpenEditModal(!openEditModal)
     }
 
+    console.log('modalMode', modalMode)
+
     const contextValue = useMemo(() => {
         return {
             allMovies: data?.getAllMovie,

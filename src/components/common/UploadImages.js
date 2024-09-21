@@ -75,9 +75,7 @@ const UploadImages = ({ images, form, required }) => {
         console.log('uploaded', uploaded)
 
         if (file && form) {
-            form.setFieldsValue({
-                poster: uploaded?.fileDownloadUri
-            })
+            form.setFieldValue('fileThumbnail', uploaded?.id)
         }
     }
 
