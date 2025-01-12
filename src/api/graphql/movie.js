@@ -1,8 +1,18 @@
 import { gql } from '@apollo/client'
 
 export const GET_MOVIES = gql`
-    query GetAllMovies($page: Int,  $pageSize: Int, $sort: String, $filter: String) {
-        getAllMovie(page: $page, pageSize: $pageSize, sort: $sort, filter: $filter) {
+    query GetAllMovies(
+        $page: Int
+        $pageSize: Int
+        $sort: String
+        $filter: String
+    ) {
+        getAllMovie(
+            page: $page
+            pageSize: $pageSize
+            sort: $sort
+            filter: $filter
+        ) {
             id
             title
             year
@@ -19,7 +29,8 @@ export const GET_MOVIES = gql`
             country
             awards
             poster
-            metascore
+            posterId
+            metaScore
             imdbRating
             imdbVotes
             type
@@ -50,7 +61,8 @@ export const GET_MOVIE_BY_CATEGORY = gql`
                 country
                 awards
                 poster
-                metascore
+                posterId
+                metaScore
                 imdbRating
                 imdbVotes
                 type
@@ -61,8 +73,43 @@ export const GET_MOVIE_BY_CATEGORY = gql`
     }
 `
 
+export const CREATE_MOVIE = gql`
+    mutation CreateMovie($movie: MovieInput!) {
+        createMovie(movie: $movie) {
+            id
+            title
+            year
+            trailer
+            rated
+            released
+            runtime
+            genre
+            director
+            writer
+            actors
+            plot
+            languages
+            country
+            awards
+            poster
+            metaScore
+            imdbRating
+            imdbVotes
+            type
+            response
+            images
+        }
+    }
+`
+
 export const UPDATE_MOVIE = gql`
-    mutation UpdateMovie($movieId: ID!, $movie: MovieInput!) {
-        updateMovie(movieId: $movieId, movie: $movie)
+    mutation UpdateMovie($id: ID!, $movie: MovieInput!) {
+        updateMovie(id: $id, movie: $movie)
+    }
+`
+
+export const DELETE_MOVIE = gql`
+    mutation DeleteMovie($id: ID!) {
+        deleteMovie(id: $id)
     }
 `

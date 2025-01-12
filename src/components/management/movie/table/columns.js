@@ -1,14 +1,9 @@
 import { Button, Input, Space } from 'antd'
-import { DeleteTwoTone, EditTwoTone, SearchOutlined } from '@ant-design/icons'
+import { SearchOutlined } from '@ant-design/icons'
 import React, { useRef, useState } from 'react'
 import Highlighter from 'react-highlight-words'
 
-export const Columns = (
-    tableParams,
-    setTableParams,
-    setData,
-    changeEditModalState
-) => {
+export const movieColums = () => {
     const [searchText, setSearchText] = useState('')
     const [searchedColumn, setSearchedColumn] = useState('')
     const searchInput = useRef(null)
@@ -142,8 +137,8 @@ export const Columns = (
             width: '10%',
             render: (text, record) => (
                 <img
-                    src={record.images ? record.images[0] : ''}
-                    alt={record.title}
+                    src={text}
+                    alt={record?.title}
                     style={{
                         width: '150px',
                         height: '100px'
@@ -195,18 +190,7 @@ export const Columns = (
         {
             title: 'Actions',
             key: 'actions',
-            render: (text, record) => (
-                <Space size="middle">
-                    <Button
-                        icon={<EditTwoTone />}
-                        onClick={() => changeEditModalState(record)}
-                    />
-                    <Button
-                        icon={<DeleteTwoTone twoToneColor={'#ff0000'} />}
-                        onClick={() => changeEditModalState(record)}
-                    />
-                </Space>
-            )
+            dataIndex: 'actions'
         }
     ]
 

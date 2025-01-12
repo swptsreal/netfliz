@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useMemo, useState } from 'react'
 import { useQuery } from '@apollo/client'
 import { GET_MOVIES } from '../../api/graphql/movie'
+import { FORM_KEYS } from '../../constants/formKeys'
 
 const MovieContext = createContext()
 
@@ -23,6 +24,7 @@ const MovieProvider = ({ children }) => {
             sort: null
         }
     })
+    const [modalMode, setModalMode] = useState(FORM_KEYS.CREATE)
     const [currentMovie, setCurrentMovie] = useState({})
     const [openEditModal, setOpenEditModal] = useState(false)
 
@@ -31,6 +33,8 @@ const MovieProvider = ({ children }) => {
         setOpenEditModal(!openEditModal)
     }
 
+    console.log('modalMode', modalMode)
+
     const contextValue = useMemo(() => {
         return {
             allMovies: data?.getAllMovie,
@@ -38,9 +42,12 @@ const MovieProvider = ({ children }) => {
             refetchMovies: refetch,
             openEditModal,
             changeEditModalState,
-            currentMovie
+            currentMovie,
+            setCurrentMovie,
+            modalMode,
+            setModalMode
         }
-    }, [data, loading, refetch, openEditModal, currentMovie])
+    }, [data, loading, refetch, openEditModal, currentMovie, modalMode])
 
     return (
         <MovieContext.Provider value={contextValue}>
