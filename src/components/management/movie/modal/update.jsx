@@ -10,7 +10,6 @@ import {
     Modal,
     Row,
     Select,
-    Spin,
     Tooltip
 } from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
@@ -53,7 +52,7 @@ const UpdateMovieModal = () => {
             country: values?.country,
             awards: values?.awards,
             posterId: values?.fileThumbnail || currentMovie?.posterId,
-            metaScore: Number(values?.metascore),
+            metaScore: Number(values?.metaScore),
             imdbRating: values?.imdbRating,
             imdbVotes: values?.imdbVotes,
             type: values?.type,
@@ -68,25 +67,23 @@ const UpdateMovieModal = () => {
                     id: currentMovie?.id,
                     movie: movieUpdate
                 }
+            }).then((r) => {
+                console.log('r', r)
+                changeEditModalState({})
+                message.success('Movie updated successfully').then((r) => r)
+                refetchMovies()
             })
-                .then((r) => {
-                    console.log('r', r)
-                    changeEditModalState({})
-                    message.success('Movie updated successfully').then((r) => r)
-                })
-                .finally(() => refetchMovies())
         } else {
             createMovie({
                 variables: {
                     movie: movieUpdate
                 }
+            }).then((r) => {
+                console.log('r', r)
+                changeEditModalState({})
+                message.success('Movie created successfully').then((r) => r)
+                refetchMovies()
             })
-                .then((r) => {
-                    console.log('r', r)
-                    changeEditModalState({})
-                    message.success('Movie created successfully').then((r) => r)
-                })
-                .finally(() => refetchMovies())
         }
     }, 500)
 
@@ -319,7 +316,7 @@ const UpdateMovieModal = () => {
                         </Form.Item>
                     </Col>
                     <Col span={6}>
-                        <Form.Item label="Metascore" name="metascore">
+                        <Form.Item label="Metascore" name="metaScore">
                             <Input
                                 placeholder="Metascore"
                                 value={currentMovie?.metascore}
@@ -395,7 +392,6 @@ const UpdateMovieModal = () => {
                     </Button>
                 </Flex>
             </Form>
-            <Spin spinning={createLoading || updateLoading} />
         </Modal>
     )
 }

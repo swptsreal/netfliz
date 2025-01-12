@@ -41,7 +41,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "start:3008": "env PORT=3008 env-cmd -f .env.local react-scripts start",
+    "start:3008": "export PORT=3008 env-cmd -f .env.local react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",

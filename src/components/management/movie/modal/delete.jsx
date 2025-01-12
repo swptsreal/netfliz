@@ -25,9 +25,7 @@ const DeleteMovieModal = () => {
     })
 
     const onDelete = () => {
-        deleteMovie({ variables: { movieId: currentMovie?.id } }).then((r) =>
-            console.log(r)
-        )
+        deleteMovie({ variables: { id: currentMovie?.id } }).then((r) => r)
         changeEditModalState({})
         refetchMovies()
     }

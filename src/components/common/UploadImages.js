@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Flex, Form, Image, Typography, Upload } from 'antd'
+import { Flex, Form, Image, message, Spin, Typography, Upload } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import ImgCrop from 'antd-img-crop'
 import PropTypes from 'prop-types'
@@ -12,6 +12,7 @@ const UploadImages = ({ images, form, required }) => {
     const [previewOpen, setPreviewOpen] = useState(false)
     const [previewImage, setPreviewImage] = useState('')
     const [fileList, setFileList] = useState([])
+    const [uploading, setUploading] = useState(false)
 
     useEffect(() => {
         if (images) {
@@ -70,13 +71,21 @@ const UploadImages = ({ images, form, required }) => {
         const formData = new FormData()
         formData.append('file', file?.file)
         formData.append('objectId', 0)
-        const uploaded = await uploadFile(formData)
 
-        console.log('uploaded', uploaded)
+        setUploading(true)
 
-        if (file && form) {
-            form.setFieldValue('fileThumbnail', uploaded?.id)
-        }
+        await uploadFile(formData)
+            .then((res) => {
+                console.log('res', res)
+                if (file && form && res?.id) {
+                    form.setFieldValue('fileThumbnail', res?.id)
+                }
+            })
+            .catch((err) => {
+                console.log('err', err)
+                message.error('Upload failed: ' + err.detail)
+            })
+            .finally(() => setUploading(false))
     }
 
     return (
@@ -92,16 +101,18 @@ const UploadImages = ({ images, form, required }) => {
             >
                 <Flex align="center" justify={'center'} vertical>
                     <ImgCrop rotationSlider>
-                        <Upload
-                            customRequest={(file) => handleUpload(file)}
-                            listType="picture-card"
-                            fileList={fileList}
-                            onPreview={handlePreview}
-                            onChange={handleChange}
-                            className={'ms-upload-song-image'}
-                        >
-                            {fileList.length >= 1 ? null : uploadButton}
-                        </Upload>
+                        <Spin spinning={uploading}>
+                            <Upload
+                                customRequest={(file) => handleUpload(file)}
+                                listType="picture-card"
+                                fileList={fileList}
+                                onPreview={handlePreview}
+                                onChange={handleChange}
+                                className={'ms-upload-song-image'}
+                            >
+                                {fileList.length >= 1 ? null : uploadButton}
+                            </Upload>
+                        </Spin>
                     </ImgCrop>
                     <Text type="secondary">Upload a thumbnail</Text>
                 </Flex>
