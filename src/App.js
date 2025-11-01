@@ -12,6 +12,7 @@ import Browse from './components/browse'
 import AuthedContextProvider from './context/authedContext'
 import Page403 from './common/error/Page403'
 import ManagementRouter from './router/management/router'
+import TestPlayer from './components/player/TestPlayer'
 
 function App() {
     return (
