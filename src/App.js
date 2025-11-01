@@ -20,7 +20,7 @@ function App() {
             <AppContextProvider>
                 <BrowserRouter>
                     <Routes>
-                        <Route path="/*" element={<TestPlayer />}>
+                        <Route path="/*" element={<RootPage />}>
                             <Route
                                 path="setting/*"
                                 element={<SettingRouter />}

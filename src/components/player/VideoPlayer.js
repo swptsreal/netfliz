@@ -11,7 +11,7 @@ const VideoPlayer = ({ options, onEnded }) => {
     const { playerRef } = useBrowseContext()
 
     useEffect(() => {
-        if (!playerRef.current) {
+        if (!playerRef?.current) {
             const player = videojs(videoRef.current, options, () => {
                 console.log('Player is ready')
             })
@@ -28,7 +28,7 @@ const VideoPlayer = ({ options, onEnded }) => {
         }
 
         return () => {
-            if (playerRef.current) {
+            if (playerRef?.current) {
                 playerRef.current.dispose()
                 playerRef.current = null
             }
