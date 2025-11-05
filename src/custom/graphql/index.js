@@ -13,6 +13,7 @@ import { message } from 'antd'
 import { refreshToken } from '../../api/common/login/api'
 import { t } from 'i18next'
 import { clearLocalData } from '../../utils/localDataUtils'
+import { BASE_PATH } from '../../config/Url'
 
 const authLink = setContext((_, { headers }) => {
     return {
@@ -38,7 +39,7 @@ const refreshTokenAuth = async () => {
 }
 
 const httpLink = new HttpLink({
-    uri: `http://localhost:8080/graphql`
+    uri: BASE_PATH
 })
 
 function retryAccessToken(operation, forward) {
