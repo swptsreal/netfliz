@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
     Button,
     Col,
@@ -31,6 +31,12 @@ const UpdateMovieModal = () => {
     } = useMovieContext()
     const [form] = Form.useForm()
     const [released, setReleased] = useState(dayjs())
+    const openModal = useMemo(
+        () =>
+            [FORM_KEYS.CREATE, FORM_KEYS.UPDATE].includes(modalMode) &&
+            openEditModal,
+        [modalMode, openEditModal]
+    )
 
     const [createMovie, { loading: createLoading }] = useMutation(CREATE_MOVIE)
     const [updateMove, { loading: updateLoading, error }] =
@@ -107,7 +113,7 @@ const UpdateMovieModal = () => {
             title={
                 modalMode === FORM_KEYS.CREATE ? 'Add Movie' : 'Update Movie'
             }
-            open={modalMode !== FORM_KEYS.DELETE && openEditModal}
+            open={openModal}
             onOk={() => changeEditModalState({})}
             onCancel={() => changeEditModalState({})}
             width={1300}

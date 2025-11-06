@@ -12,6 +12,11 @@ const MovieToolbar = () => {
         changeEditModalState({})
     }
 
+    const onJsonClick = () => {
+        setModalMode(FORM_KEYS.JSON)
+        changeEditModalState({})
+    }
+
     return (
         <Flex
             justify={'space-between'}
@@ -19,7 +24,12 @@ const MovieToolbar = () => {
             style={{ marginBottom: '1em' }}
         >
             <Typography.Text>Movie table</Typography.Text>
-            <Button icon={<PlusOutlined />} onClick={onAddClick} />
+            <Flex justify={'space-between'} gap={8}>
+                <Button icon={<PlusOutlined />} onClick={onAddClick} />
+                <Button icon={<PlusOutlined />} onClick={onJsonClick}>
+                    JSON
+                </Button>
+            </Flex>
         </Flex>
     )
 }
