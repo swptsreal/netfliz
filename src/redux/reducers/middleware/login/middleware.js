@@ -7,33 +7,25 @@ import {
 } from '../../../actions/login/actions'
 import { loginTypes } from '../../../actions/login/Types'
 import { message } from 'antd'
-import Cookies from 'js-cookie'
 import { BASE_HOME } from '../../../../config/Url'
-import { clearLocalData } from '../../../../utils/localDataUtils'
+import { clearLocalData, saveToken } from '../../../../utils/authUtils'
 
 function* onLoginStartAsync(action) {
     try {
         const { email, password, rememberMe } = action
         const response = yield call(signIn, email, password, rememberMe)
 
-        if (response.status === 200) {
-            Cookies.set('accessToken', response.data.accessToken, {
-                expires: 2592
-            })
-            Cookies.set('refreshToken', response.data.refreshToken, {
-                expires: 2592
-            })
+        if (response?.success) {
+            saveToken(response?.data)
 
-            localStorage.setItem('jwtToken', JSON.stringify(response.data))
-
-            const me = yield call(getMe)
-            if (me.status === 200) {
+            const me = yield call(getMe, response?.data?.accessToken)
+            if (me?.success && me?.data) {
                 yield put(loginSuccess(me.data))
             }
         }
     } catch (error) {
         yield put(loginError(error?.message))
-        message.error('Sai tên người dùng hoặc mật khẩu. Vui lòng thử lại!')
+        message.error(error?.response?.data?.message || 'Đã có lỗi xảy ra. Vui lòng thử lại sau!')
     }
 }
 
@@ -45,9 +37,8 @@ function* onLogoutStartAsync() {
     try {
         const response = yield call(logout)
 
-        if (response.status === 200) {
+        if (response?.success) {
             clearLocalData()
-
             yield put(clearLogin())
 
             window.location.href = `${BASE_HOME}/login`
@@ -61,6 +52,21 @@ function* onLogout() {
     yield takeEvery(loginTypes.LOGOUT, onLogoutStartAsync)
 }
 
-const login = [fork(onLogin), fork(onLogout)]
+function * onLoginSuccessStartAsync(action) {
+    try {
+        if (action?.user && action?.user?.id) {
+            yield put(clearLogin())
+            window.location.href = `${BASE_HOME}/profile`
+        }
+    } catch (error) {
+        message.error('Đã có lỗi xảy ra. Vui lòng thử lại!')
+    }
+}
 
-export default login
+function* onLoginSuccess() {
+    yield takeEvery(loginTypes.SUCCESS, onLoginSuccessStartAsync)
+}
+
+const middleware = [fork(onLogin), fork(onLogout), fork(onLoginSuccess)]
+
+export default middleware

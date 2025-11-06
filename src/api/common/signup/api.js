@@ -1,10 +1,10 @@
-import { Netlfiz_axios } from '../../../custom/axios'
+import netflizAxios from '../../../custom/axios/base'
 import { BASE_PATH } from '../../../config/Url'
 
 const BASE_URL_SIGNUP = `${BASE_PATH}/api/v1/auth/register`
 
-export const signUp = (firstName, lastName, email, password) => {
-    return Netlfiz_axios.post(
+export async function signUp (firstName, lastName, email, password){
+    const response = await netflizAxios.post(
         BASE_URL_SIGNUP,
         {
             firstName,
@@ -16,4 +16,6 @@ export const signUp = (firstName, lastName, email, password) => {
             withCredentials: true
         }
     )
+
+    return response?.data || {}
 }

@@ -10,10 +10,7 @@ const ProfileContext = createContext({})
 export const useProfileContext = () => useContext(ProfileContext)
 
 const ProfileContextProvider = ({ children }) => {
-    const { authedLogin, authedUser } = useAuthedContext()
-    const { user } = useSelector(
-        (state) => state.loginReducer
-    )
+    const { authedUser } = useAuthedContext()
     const { isRequesting } = useAppContext()
 
     const [formMode, setFormMode] = useState('add')
@@ -28,8 +25,9 @@ const ProfileContextProvider = ({ children }) => {
         refetch: refetchProfile
     } = useQuery(GET_USER_PROFILES, {
         variables: {
-            id: user?.id
-        }
+            id: authedUser?.id
+        },
+        skip: !authedUser
     })
 
     const contexValue = useMemo(
@@ -58,7 +56,7 @@ const ProfileContextProvider = ({ children }) => {
     )
 
     return (
-        authedLogin &&
+        authedUser &&
         !profileLoading &&
         !profileError &&
         !isRequesting && (

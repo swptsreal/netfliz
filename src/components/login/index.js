@@ -50,7 +50,7 @@ const LoginPage = () => {
                         alignItems: 'center'
                     }}
                 >
-                    <Header type={'login'} width={'75%'} />
+                    <Header type={'middleware'} width={'75%'} />
                     <LoginContent />
                 </Layout>
                 <div

@@ -1,4 +1,4 @@
-import { loginTypes } from './Types'
+import { loginTypes } from '../../actions/login/Types'
 
 const initialState = {
     loading: false,
@@ -6,7 +6,6 @@ const initialState = {
     email: '',
     password: '',
     rememberMe: false,
-    loginSuccess: false,
     error: null
 }
 
@@ -17,21 +16,13 @@ const loginReducer = (state = initialState, action) => {
                 ...state,
                 email: action.email,
                 password: btoa(action.password),
-                rememberMe: action.rememberMe,
-                loginSuccess: action.loggedInSuccess
+                rememberMe: action.rememberMe
             }
         case loginTypes.SUCCESS:
             return {
                 ...state,
                 loading: false,
                 user: action.user,
-                loginSuccess: action.loggedInSuccess
-            }
-        case loginTypes.FAILURE:
-            return {
-                ...state,
-                loading: false,
-                error: action.error
             }
         case loginTypes.LOGOUT:
             return {
@@ -42,24 +33,6 @@ const loginReducer = (state = initialState, action) => {
             return {
                 ...state,
                 loading: true
-            }
-        case loginTypes.GET_TOKEN_SUCCESS:
-            return {
-                ...state,
-                loading: false,
-                error: null
-            }
-        case loginTypes.GET_TOKEN_ERROR:
-            return {
-                ...state,
-                loading: false,
-                error: action.payload
-            }
-        case loginTypes.UPDATE_USERNAME_PASSWORD:
-            return {
-                ...state,
-                username: action.payload.username,
-                password: action.payload.password
             }
         case loginTypes.LOADING_LOGIN:
             return {
