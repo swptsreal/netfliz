@@ -1,8 +1,6 @@
 import { setContext } from '@apollo/client/link/context'
-import { getLanguage, getLocalJwtToken, updateLocalJwtToken } from '../axios'
 import {
     ApolloClient,
-    createHttpLink,
     from,
     HttpLink,
     InMemoryCache,
@@ -12,8 +10,13 @@ import { onError } from '@apollo/client/link/error'
 import { message } from 'antd'
 import { refreshToken } from '../../api/common/login/api'
 import { t } from 'i18next'
-import { clearLocalData } from '../../utils/localDataUtils'
-import { BASE_PATH, GRAPHQL_URL } from '../../config/Url'
+import { GRAPHQL_URL } from '../../config/Url'
+import {
+    clearLocalData,
+    getLanguage,
+    getLocalJwtToken,
+    updateCookie
+} from '../../utils/authUtils'
 
 const authLink = setContext((_, { headers }) => {
     return {
@@ -30,7 +33,7 @@ const refreshTokenAuth = async () => {
     try {
         const response = await refreshToken()
         const { accessToken } = response.data
-        updateLocalJwtToken(accessToken)
+        updateCookie(accessToken)
 
         return accessToken
     } catch (err) {
@@ -39,18 +42,18 @@ const refreshTokenAuth = async () => {
 }
 
 const httpLink = new HttpLink({
-    uri: GRAPHQL_URL,
+    uri: GRAPHQL_URL
 })
 
 function retryAccessToken(operation, forward) {
     return new Observable((observer) => {
         refreshTokenAuth()
-            .then((refreshResponse) => {
+            .then((token) => {
                 operation.setContext(({ headers = {} }) => ({
                     headers: {
                         // Re-add old headers
                         ...headers,
-                        authorization: `${getLocalJwtToken()}` || null,
+                        authorization: token,
                         'Accept-Language': getLanguage()
                     }
                 }))
@@ -66,11 +69,11 @@ function retryAccessToken(operation, forward) {
                 forward(operation).subscribe(subscriber)
             })
             .catch((error) => {
-                // No refresh or client token available, force user to login
+                // No refresh or client token available, force user to middleware
                 message.error(t('notification.401'))
                 observer.error(error)
 
-                // Clear local storage, cookies and redirect to login
+                // Clear local storage, cookies and redirect to middleware
                 clearLocalData()
             })
     })

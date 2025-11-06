@@ -1,9 +1,8 @@
 import { call, fork, put, takeEvery } from '@redux-saga/core/effects'
 import { signUp } from '../../../../api/common/signup/api'
-import { signupSuccess, signupError } from '../../../actions/signup/actions'
+import { signupError, signupSuccess } from '../../../actions/signup/actions'
 import { signupTypes } from '../../../actions/signup/Types'
 import { message } from 'antd'
-import Cookies from 'js-cookie'
 import { loginSuccess } from '../../../actions/login/actions'
 
 function* onSignupStartAsync(action) {
@@ -16,13 +15,7 @@ function* onSignupStartAsync(action) {
             email,
             password
         )
-        if (response.status === 200) {
-            Cookies.set('accessToken', response.data.accessToken, {
-                expires: 2592
-            })
-            Cookies.set('refreshToken', response.data.refreshToken, {
-                expires: 2592
-            })
+        if (response?.success) {
             yield put(signupSuccess())
             yield put(loginSuccess())
         }

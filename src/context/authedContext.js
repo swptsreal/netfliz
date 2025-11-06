@@ -6,8 +6,7 @@ import React, {
     useState
 } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { clearLogin, getTokenStart } from '../redux/actions/login/actions'
-import Cookies from 'js-cookie'
+import { getTokenStart } from '../redux/actions/login/actions'
 
 const AuthedContext = createContext({})
 
@@ -18,33 +17,24 @@ export const useAuthedContext = () => {
 const AuthedContextProvider = ({ children }) => {
     const dispatch = useDispatch()
     const [authedUser, setAuthedUser] = useState(null)
-    const [authedLogin, setAuthedLogin] = useState(false)
-    const { email, loginSuccess, user } = useSelector(
-        (state) => state.loginReducer
-    )
+    const { user } = useSelector((state) => state.loginReducer)
+    const jwtToken = window.localStorage.getItem('accessToken')
 
     useEffect(() => {
-        if (loginSuccess && email) {
-            const token = localStorage.getItem('jwtToken')
-            const cookieToken = Cookies.get('accessToken')
-
-            if (!token && !cookieToken) {
-                dispatch(getTokenStart(email))
-            } else if (cookieToken) {
-                setAuthedLogin(true)
-                setAuthedUser(user)
+        if (user && user?.email) {
+            if (!jwtToken) {
+                dispatch(getTokenStart(user?.email))
             } else {
-                dispatch(clearLogin())
+                setAuthedUser(user)
             }
         }
-    }, [loginSuccess])
+    }, [user])
 
     const contextValue = useMemo(() => {
         return {
-            authedUser,
-            authedLogin
+            authedUser
         }
-    }, [authedUser, authedLogin])
+    }, [authedUser])
 
     return (
         <AuthedContext.Provider value={contextValue}>
