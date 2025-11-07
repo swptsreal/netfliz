@@ -1,8 +1,8 @@
-import { Netlfiz_axios } from '../../custom/axios'
+import netflizAxios from '../../custom/axios/base'
 const movieUrl = '/movies'
 
 export const getMovies = () => {
-    Netlfiz_axios.get(movieUrl)
+    netflizAxios.get(movieUrl)
         .then((res) => {
             return res.data || []
         })
@@ -12,7 +12,7 @@ export const getMovies = () => {
 }
 
 export const getMovieById = (id) => {
-    Netlfiz_axios.get(`${movieUrl}/${id}`)
+    netflizAxios.get(`${movieUrl}/${id}`)
         .then((res) => {
             return res.data || {}
         })

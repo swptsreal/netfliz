@@ -17,14 +17,16 @@ const BrowseContext = createContext({})
 export const useBrowseContext = () => useContext(BrowseContext)
 
 const BrowseContextProvider = ({ children }) => {
-    const { authedLogin } = useAuthedContext()
+    const { authedUser } = useAuthedContext()
     const { isRequesting } = useAppContext()
     const { changeRequesting } = useAppContext()
     const {
         data: movieData,
         loading: movieLoading,
         error: movieError
-    } = useQuery(GET_MOVIE_BY_CATEGORY)
+    } = useQuery(GET_MOVIE_BY_CATEGORY, {
+        skip: !authedUser,
+    })
     const [currentMovie, setCurrentMovie] = useState(null)
     const [openModal, setOpenModal] = useState(false)
 
@@ -33,10 +35,8 @@ const BrowseContextProvider = ({ children }) => {
     const [trailerMuted, setTrailerMuted] = useState(false)
     const playerRef = useRef(null)
 
-    console.log('currentMovie', currentMovie)
-
     useEffect(() => {
-        if (authedLogin) {
+        if (authedUser) {
             const delayFn = setTimeout(() => {
                 changeRequesting(false)
             }, 500)
@@ -45,7 +45,7 @@ const BrowseContextProvider = ({ children }) => {
                 clearTimeout(delayFn)
             }
         }
-    }, [authedLogin])
+    }, [authedUser])
 
     useEffect(() => {
         if (movieLoading) {
@@ -86,7 +86,7 @@ const BrowseContextProvider = ({ children }) => {
         !isRequesting &&
         !movieLoading &&
         !movieError &&
-        (authedLogin ? (
+        (authedUser ? (
             <BrowseContext.Provider value={contextValue}>
                 {children}
             </BrowseContext.Provider>

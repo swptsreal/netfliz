@@ -37,7 +37,7 @@ const Profile = () => {
                 }}
             >
                 <Layout className={'h-screen bg-black'}>
-                    <Header type={'login'} width={'100%'} />
+                    <Header type={'middleware'} width={'100%'} />
                     <Layout.Content>
                         <ProfileContent />
                         <EditProfile />

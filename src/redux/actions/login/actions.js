@@ -5,19 +5,8 @@ export const getTokenStart = (email) => ({
     email
 })
 
-export const updateUsernamePassword = (username, password) => ({
-    type: loginTypes.UPDATE_USERNAME_PASSWORD,
-    username,
-    password
-})
-
-export const getTokenSuccess = () => ({
-    type: loginTypes.GET_TOKEN_SUCCESS
-})
-
-export const getTokenError = (error) => ({
-    type: loginTypes.GET_TOKEN_ERROR,
-    error: error
+export const getMeStart = () => ({
+    type: loginTypes.GET_ME
 })
 
 export const loginStart = ({ email, password, rememberMe }) => ({
@@ -30,8 +19,7 @@ export const loginStart = ({ email, password, rememberMe }) => ({
 
 export const loginSuccess = (user) => ({
     type: loginTypes.SUCCESS,
-    user: user,
-    loggedInSuccess: true
+    user: user
 })
 
 export const loginError = (error) => ({

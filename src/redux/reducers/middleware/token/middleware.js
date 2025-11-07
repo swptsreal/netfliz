@@ -1,9 +1,9 @@
 import { call, put, takeEvery, fork } from '@redux-saga/core/effects'
-import { getTokenError, getTokenSuccess } from '../../../actions/login/actions'
+import { loginSuccess, logoutStart } from '../../../actions/login/actions'
 import { loginTypes } from '../../../actions/login/Types'
-import { getToken } from '../../../../api/common/login/api'
+import { getMe, getToken } from '../../../../api/common/login/api'
 import { message } from 'antd'
-import Cookies from 'js-cookie'
+import { saveToken } from '../../../../utils/authUtils'
 
 function* onGetTokenStartAsync(action) {
     try {
@@ -11,20 +11,18 @@ function* onGetTokenStartAsync(action) {
 
         const response = yield call(getToken, email)
 
-        if (response.status === 200) {
-            yield put(getTokenSuccess())
-            localStorage.setItem('jwtToken', JSON.stringify(response.data))
+        if (response?.success && response?.data) {
+            saveToken(response.data)
 
-            Cookies.set('accessToken', response.data.accessToken, {
-                expires: 2592
-            })
-            Cookies.set('refreshToken', response.data.refreshToken, {
-                expires: 2592
-            })
+            const me = yield call(getMe, response.data.accessToken)
+            if (me?.success && me?.data) {
+                yield put(loginSuccess(me.data))
+            }
         }
     } catch (error) {
-        yield put(getTokenError(error))
-        message.error('Đã có lỗi xảy ra. Vui lòng thử lại sau!')
+        // Nếu lỗi lấy token thì logout
+        yield put(logoutStart())
+        message.error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!')
     }
 }
 
