@@ -5,24 +5,30 @@ import { movieMapper } from './mapper'
 import { movieColums } from './columns'
 
 const MovieTable = () => {
-    const { allMovies, loadingMovie, changeEditModalState, setModalMode } =
-        useMovieContext()
+    const {
+        movies,
+        loadingMovie,
+        changeEditModalState,
+        setModalMode,
+        refetchMovies
+    } = useMovieContext()
     const [data, setData] = useState([])
     const [loading, setLoading] = useState(false)
     const [tableParams, setTableParams] = useState({
         pagination: {
             current: 1,
-            pageSize: 10
+            pageSize: 10,
+            total: 0
         }
     })
-
-    console.log('allMovies', allMovies)
-    console.log('data', data)
 
     const fetchData = () => {
         setLoading(true)
         const delayFr = setTimeout(() => {
-            setData(movieMapper(allMovies, changeEditModalState, setModalMode))
+            refetchMovies({
+                page: tableParams.pagination?.current,
+                pageSize: tableParams.pagination.pageSize
+            })
             setLoading(false)
         }, 500)
 
@@ -31,11 +37,22 @@ const MovieTable = () => {
 
     useEffect(() => {
         fetchData()
-    }, [
-        tableParams.pagination?.current,
-        tableParams.pagination?.pageSize,
-        allMovies
-    ])
+    }, [tableParams.pagination?.current, tableParams.pagination?.pageSize])
+
+    useEffect(() => {
+        if (movies) {
+            setTableParams({
+                pagination: {
+                    current: movies?.page,
+                    pageSize: movies?.pageSize,
+                    total: movies?.total
+                }
+            })
+            setData(
+                movieMapper(movies?.items, changeEditModalState, setModalMode)
+            )
+        }
+    }, [movies])
 
     const handleTableChange = (pagination, filters, sorter) => {
         setTableParams({
@@ -43,10 +60,6 @@ const MovieTable = () => {
             filters,
             ...sorter
         })
-        // `dataSource` is useless since `pageSize` changed
-        if (pagination.pageSize !== tableParams.pagination?.pageSize) {
-            setData([])
-        }
     }
 
     return (
