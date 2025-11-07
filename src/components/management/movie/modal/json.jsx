@@ -7,6 +7,7 @@ import { CREATE_LIST_MOVIE } from '../../../../api/graphql/movie'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 import { extractJsonArray } from '../../../../utils/jsonUtils'
+import { ClearOutlined } from '@ant-design/icons'
 
 const { TextArea } = Input
 
@@ -79,11 +80,16 @@ const AddMovieJsonModal = () => {
         delayFn(jsonData)
     }
 
-    return (
-        <Modal
-            title={'Add Movie'}
-            open={openModal}
-            footer={
+    const onClear = () => {
+        form.resetFields()
+    }
+
+    const footer = () => {
+        return (
+            <Flex justify={'space-between'}>
+                <Button icon={<ClearOutlined />} onClick={onClear}>
+                    Xóa
+                </Button>
                 <Flex justify={'flex-end'} gap={8}>
                     <Button
                         type={'primary'}
@@ -94,8 +100,12 @@ const AddMovieJsonModal = () => {
                     </Button>
                     <Button onClick={onCancel}>Hủy</Button>
                 </Flex>
-            }
-        >
+            </Flex>
+        )
+    }
+
+    return (
+        <Modal title={'Thêm phim bằng JSON'} open={openModal} footer={footer}>
             <Form
                 form={form}
                 layout="vertical"

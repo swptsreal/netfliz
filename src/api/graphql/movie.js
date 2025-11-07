@@ -13,29 +13,35 @@ export const GET_MOVIES = gql`
             sort: $sort
             filter: $filter
         ) {
-            id
-            title
-            year
-            trailer
-            rated
-            released
-            runtime
-            genre
-            director
-            writer
-            actors
-            plot
-            languages
-            country
-            awards
-            poster
-            posterId
-            metaScore
-            imdbRating
-            imdbVotes
-            type
-            response
-            images
+            page
+            pageSize
+            total
+            totalPages
+            items {
+                id
+                title
+                year
+                trailer
+                rated
+                released
+                runtime
+                genre
+                director
+                writer
+                actors
+                plot
+                languages
+                country
+                awards
+                poster
+                nfFileId
+                metaScore
+                imdbRating
+                imdbVotes
+                type
+                response
+                images
+            }
         }
     }
 `
@@ -61,7 +67,7 @@ export const GET_MOVIE_BY_CATEGORY = gql`
                 country
                 awards
                 poster
-                posterId
+                nfFileId
                 metaScore
                 imdbRating
                 imdbVotes
@@ -121,7 +127,7 @@ export const CREATE_LIST_MOVIE = gql`
             languages
             country
             awards
-            posterId
+            nfFileId
             metaScore
             imdbRating
             imdbVotes

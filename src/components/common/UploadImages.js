@@ -78,7 +78,7 @@ const UploadImages = ({ images, form, required }) => {
             .then((res) => {
                 console.log('res', res)
                 if (file && form && res?.id) {
-                    form.setFieldValue('fileThumbnail', res?.id)
+                    form.setFieldValue('nfFileId', res?.id)
                 }
             })
             .catch((err) => {
@@ -91,7 +91,7 @@ const UploadImages = ({ images, form, required }) => {
     return (
         <div className={'h-[300px]'}>
             <Form.Item
-                name="fileThumbnail"
+                name="nfFileId"
                 rules={[
                     {
                         required: required,

@@ -19,7 +19,7 @@ const MovieProvider = ({ children }) => {
     const { data, loading, error, refetch } = useQuery(GET_MOVIES, {
         variables: {
             page: 1,
-            pageSize: 20,
+            pageSize: 10,
             filter: null,
             sort: null
         }
@@ -33,11 +33,9 @@ const MovieProvider = ({ children }) => {
         setOpenEditModal(!openEditModal)
     }
 
-    console.log('modalMode', modalMode)
-
     const contextValue = useMemo(() => {
         return {
-            allMovies: data?.getAllMovie,
+            movies: data?.getAllMovie,
             loadingMovie: loading,
             refetchMovies: refetch,
             openEditModal,

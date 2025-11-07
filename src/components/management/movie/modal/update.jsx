@@ -1,17 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-    Button,
-    Col,
-    DatePicker,
-    Flex,
-    Form,
-    Input,
-    message,
-    Modal,
-    Row,
-    Select,
-    Tooltip
-} from 'antd'
+import { Button, Col, DatePicker, Flex, Form, Input, message, Modal, Row, Select, Tooltip } from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import dayjs from 'dayjs'
 import { CREATE_MOVIE, UPDATE_MOVIE } from '../../../../api/graphql/movie'
@@ -57,7 +45,7 @@ const UpdateMovieModal = () => {
             languages: values?.languages,
             country: values?.country,
             awards: values?.awards,
-            posterId: Number(values?.fileThumbnail) || 0,
+            nfFileId: Number(values?.nfFileId || currentMovie?.nfFileId),
             metaScore: Number(values?.metaScore),
             imdbRating: values?.imdbRating,
             imdbVotes: Number(values?.imdbVotes),
@@ -74,7 +62,6 @@ const UpdateMovieModal = () => {
                     movie: movieUpdate
                 }
             }).then((r) => {
-                console.log('r', r)
                 changeEditModalState({})
                 message.success('Movie updated successfully').then((r) => r)
                 refetchMovies()
@@ -85,7 +72,6 @@ const UpdateMovieModal = () => {
                     movie: movieUpdate
                 }
             }).then((r) => {
-                console.log('r', r)
                 changeEditModalState({})
                 message.success('Movie created successfully').then((r) => r)
                 refetchMovies()
