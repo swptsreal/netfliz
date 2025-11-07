@@ -98,6 +98,37 @@ export const CREATE_MOVIE = gql`
             type
             response
             images
+            categories
+        }
+    }
+`
+
+export const CREATE_LIST_MOVIE = gql`
+    mutation CreateListMovie($movies: [MovieInput!]!) {
+        createListMovie(movies: $movies) {
+            id
+            title
+            year
+            trailer
+            rated
+            released
+            runtime
+            genre
+            director
+            writer
+            actors
+            plot
+            languages
+            country
+            awards
+            posterId
+            metaScore
+            imdbRating
+            imdbVotes
+            type
+            response
+            images
+            categories
         }
     }
 `

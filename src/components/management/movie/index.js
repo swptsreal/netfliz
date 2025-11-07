@@ -4,6 +4,7 @@ import MovieTable from './table'
 import UpdateMovieModal from './modal/update'
 import MovieToolbar from './toolbar/MovieToolbar'
 import DeleteMovieModal from './modal/delete'
+import AddMovieJsonModal from './modal/json'
 
 const MovieManagement = () => {
     return (
@@ -12,6 +13,7 @@ const MovieManagement = () => {
             <MovieTable />
             <UpdateMovieModal />
             <DeleteMovieModal />
+            <AddMovieJsonModal />
         </MovieProvider>
     )
 }
