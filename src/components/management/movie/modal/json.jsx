@@ -6,6 +6,7 @@ import { useMutation } from '@apollo/client'
 import { CREATE_LIST_MOVIE } from '../../../../api/graphql/movie'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
+import { extractJsonArray } from '../../../../utils/jsonUtils'
 
 const { TextArea } = Input
 
@@ -25,7 +26,7 @@ const AddMovieJsonModal = () => {
         if (!Array.isArray(parsed)) return
         const moviesList = parsed.map((movie) => ({
             title: movie?.title,
-            genre: movie?.genre,
+            genre: extractJsonArray(movie?.genre),
             rated: movie?.rated,
             runtime: movie?.runtime,
             director: movie?.director,
