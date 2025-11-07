@@ -26,9 +26,7 @@ const MovieToolbar = () => {
             <Typography.Text>Movie table</Typography.Text>
             <Flex justify={'space-between'} gap={8}>
                 <Button icon={<PlusOutlined />} onClick={onAddClick} />
-                <Button icon={<PlusOutlined />} onClick={onJsonClick}>
-                    JSON
-                </Button>
+                <Button onClick={onJsonClick}>JSON</Button>
             </Flex>
         </Flex>
     )

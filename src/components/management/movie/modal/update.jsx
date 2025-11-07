@@ -47,7 +47,7 @@ const UpdateMovieModal = () => {
             title: values?.title,
             genre: values?.genre,
             rated: values?.rated,
-            year: dayjs(released).format('YYYY'),
+            year: Number(dayjs(released).format('YYYY')),
             released: dayjs(released).format('YYYY-MM-DD'),
             runtime: values?.runtime,
             director: values?.director,
@@ -57,10 +57,10 @@ const UpdateMovieModal = () => {
             languages: values?.languages,
             country: values?.country,
             awards: values?.awards,
-            posterId: values?.fileThumbnail || currentMovie?.posterId,
+            posterId: Number(values?.fileThumbnail) || 0,
             metaScore: Number(values?.metaScore),
             imdbRating: values?.imdbRating,
-            imdbVotes: values?.imdbVotes,
+            imdbVotes: Number(values?.imdbVotes),
             type: values?.type,
             trailer: values?.trailer,
             response: true,
@@ -94,10 +94,7 @@ const UpdateMovieModal = () => {
     }, 500)
 
     const onFinish = (values) => {
-        console.log('form', values)
-
         if (!values) return
-
         delayFn(values)
     }
 
