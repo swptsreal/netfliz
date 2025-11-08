@@ -9,6 +9,8 @@ import {
 import { Breadcrumb, Layout, Menu, theme } from 'antd'
 import MovieManagement from './movie'
 import Home from './home'
+import UserManagement from './user'
+
 const { Header, Content, Footer, Sider } = Layout
 
 function getItem(label, key, icon, children) {
@@ -46,7 +48,7 @@ const renderContent = (key) => {
         case '3':
             return <div>Tom</div>
         case '4':
-            return <div>Bill</div>
+            return <UserManagement />
         case '5':
             return <div>Alex</div>
         case '6':
