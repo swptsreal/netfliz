@@ -1,15 +1,16 @@
-import { Button, Flex, Form, Input, message, Modal } from 'antd'
+import { Button, Flex, Form, Input, message, Modal, Tooltip, Typography, Upload } from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import { FORM_KEYS } from '../../../../constants/formKeys'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { CREATE_LIST_MOVIE } from '../../../../api/graphql/movie'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 import { extractJsonArray } from '../../../../utils/jsonUtils'
-import { ClearOutlined } from '@ant-design/icons'
+import { ClearOutlined, CloudUploadOutlined } from '@ant-design/icons'
 
 const { TextArea } = Input
+const { Text } = Typography
 
 const AddMovieJsonModal = () => {
     const [form] = Form.useForm()
@@ -21,10 +22,13 @@ const AddMovieJsonModal = () => {
     )
     const [createListMovie, { loading: createLoading }] =
         useMutation(CREATE_LIST_MOVIE)
+    const [isJsonValid, setIsJsonValid] = useState(false)
 
     const delayFn = debounce((values) => {
         const parsed = JSON.parse(values)
         if (!Array.isArray(parsed)) return
+        if (parsed.length === 0) return
+
         const moviesList = parsed.map((movie) => ({
             title: movie?.title,
             genre: extractJsonArray(movie?.genre),
@@ -42,7 +46,7 @@ const AddMovieJsonModal = () => {
             images: movie?.images,
             year: Number(movie?.year),
             released: dayjs(movie?.released).format('YYYY-MM-DD'),
-            posterId: Number(movie?.poster_id),
+            nfFileId: Number(movie?.nf_file_id),
             metaScore: Number(movie?.meta_score),
             imdbVotes: Number(movie?.imdb_votes),
             imdbRating: movie?.imdb_rating,
@@ -68,16 +72,48 @@ const AddMovieJsonModal = () => {
         if (!value) return Promise.resolve()
         try {
             JSON.parse(value)
+            setIsJsonValid(true)
             return Promise.resolve()
         } catch {
+            setIsJsonValid(false)
             return Promise.reject(new Error('❌ JSON không hợp lệ'))
         }
     }
 
+    const onUploadJson = (file) => {
+        const reader = new FileReader()
+
+        reader.onload = (e) => {
+            try {
+                const json = JSON.parse(e.target.result)
+
+                // Kiểm tra định dạng (array hoặc object)
+                const list = Array.isArray(json) ? json : [json]
+                form.setFieldsValue({
+                    jsonData: JSON.stringify(list, null, 2)
+                })
+                setIsJsonValid(true)
+                message.success(`Đọc file thành công (${list.length} records)`)
+            } catch (err) {
+                setIsJsonValid(false)
+                message.error('File JSON không hợp lệ!')
+            }
+        }
+        reader.readAsText(file)
+
+        // return false để ngăn antd upload lên server
+        return false
+    }
+
     const onSubmitJson = () => {
-        form.submit()
-        const { jsonData } = form.getFieldsValue()
-        delayFn(jsonData)
+        form.validateFields()
+            .then((value) => {
+                const { jsonData } = value
+                delayFn(jsonData)
+            })
+            .catch((err) => {
+                message.error(err)
+            })
     }
 
     const onClear = () => {
@@ -95,6 +131,7 @@ const AddMovieJsonModal = () => {
                         type={'primary'}
                         onClick={onSubmitJson}
                         loading={createLoading}
+                        disabled={!isJsonValid}
                     >
                         Đồng ý
                     </Button>
@@ -104,8 +141,28 @@ const AddMovieJsonModal = () => {
         )
     }
 
+    const uploadProps = {
+        name: 'json',
+        accept: '.json',
+        showUploadList: false,
+        beforeUpload: onUploadJson
+    }
+
+    const title = () => {
+        return (
+            <Flex justify={'space-between'}>
+                <Text className={'text-lg'}>Thêm phim bằng JSON</Text>
+                <Upload {...uploadProps}>
+                    <Tooltip title={'Upload JSON file'} placement={'bottom'}>
+                        <Button icon={<CloudUploadOutlined />} />
+                    </Tooltip>
+                </Upload>
+            </Flex>
+        )
+    }
+
     return (
-        <Modal title={'Thêm phim bằng JSON'} open={openModal} footer={footer}>
+        <Modal title={title()} open={openModal} footer={footer}>
             <Form
                 form={form}
                 layout="vertical"
