@@ -1,0 +1,151 @@
+import React, { useEffect } from 'react'
+import { useUserContext } from '../../../../context/management/userContext'
+import { Button, Flex, Form, Input, Modal, Select } from 'antd'
+import { FORM_KEYS } from '../../../../constants/formKeys'
+import { useMutation } from '@apollo/client'
+import { CREATE_USER, UPDATE_USER_BY_ID } from '../../../../api/graphql/user'
+import { debounce } from 'lodash'
+
+const UpdateUserModal = () => {
+    const { currentUser, modalMode, setCurrentUser, setModalMode } =
+        useUserContext()
+    const [form] = Form.useForm()
+    const [createUser, { loading: createLoading }] = useMutation(CREATE_USER)
+    const [updateUser, { loading: updateLoading }] =
+        useMutation(UPDATE_USER_BY_ID)
+
+    useEffect(() => {
+        if (currentUser) {
+            form.setFieldsValue(currentUser)
+        }
+    }, [currentUser])
+
+    const handleCreate = debounce((values = {}) => {
+        createUser({
+            variables: {
+                id: currentUser?.id,
+                user: values
+            }
+        }).then((r) => {
+            setCurrentUser(null)
+            setModalMode(FORM_KEYS.CREATE)
+        })
+    }, 300)
+
+    const handleUpdate = debounce((values = {}) => {
+        updateUser({
+            variables: {
+                id: currentUser?.id,
+                user: values
+            }
+        }).then((r) => {
+            setCurrentUser(null)
+            setModalMode(FORM_KEYS.CREATE)
+        })
+    }, 300)
+
+    const onFinish = () => {
+        form.validateFields()
+            .then((values) => {
+                const updateData = {
+                    email: values.email,
+                    firstName: values.firstName,
+                    lastName: values.lastName,
+                    role: values.role,
+                    status: values.status
+                }
+
+                if (modalMode === FORM_KEYS.UPDATE) {
+                    handleUpdate(updateData)
+                } else {
+                    handleCreate(updateData)
+                }
+            })
+            .catch((err) => console.log(err))
+    }
+
+    const onCancel = () => {
+        form.resetFields()
+        setCurrentUser(null)
+        setModalMode(FORM_KEYS.CREATE)
+    }
+
+    const roleOptions = [
+        { value: 'ADMIN', label: 'Admin' },
+        { value: 'USER', label: 'User' },
+        { value: 'MANAGER', label: 'Manager' }
+    ]
+
+    const statusOptions = [
+        { value: 'ACTIVE', label: 'Active' },
+        { value: 'INACTIVE', label: 'Inactive' },
+        { value: 'BANNED', label: 'Banned' }
+    ]
+
+    const footer = () => {
+        return (
+            <Flex justify={'flex-end'} gap={8}>
+                <Button onClick={onCancel}>Cancel</Button>
+                <Button
+                    type="primary"
+                    onClick={onFinish}
+                    loading={updateLoading || createLoading}
+                >
+                    Save
+                </Button>
+            </Flex>
+        )
+    }
+
+    return (
+        <Modal
+            title={'Update user'}
+            open={!!currentUser}
+            onCancel={onCancel}
+            footer={footer}
+        >
+            <Form form={form} layout="vertical" onFinish={onFinish}>
+                <Form.Item name="id" label="ID">
+                    <Input disabled={true} />
+                </Form.Item>
+                <Form.Item
+                    name="firstName"
+                    label="First Name"
+                    rules={[{ required: true }]}
+                >
+                    <Input />
+                </Form.Item>
+                <Form.Item
+                    name="lastName"
+                    label="Last Name"
+                    rules={[{ required: true }]}
+                >
+                    <Input />
+                </Form.Item>
+                <Form.Item
+                    name="email"
+                    label="Email"
+                    rules={[{ required: true }]}
+                >
+                    <Input />
+                </Form.Item>
+                <Form.Item
+                    name="role"
+                    label="Role"
+                    rules={[{ required: true }]}
+                >
+                    <Select placeholder="Role" options={roleOptions} />
+                </Form.Item>
+                <Form.Item
+                    name="status"
+                    label="Status"
+                    rules={[{ required: true }]}
+                >
+                    <Select placeholder="Role" options={statusOptions} />
+                </Form.Item>
+            </Form>
+        </Modal>
+    )
+}
+
+export default UpdateUserModal

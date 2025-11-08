@@ -136,9 +136,15 @@ export const columns = () => {
             key: 'id'
         },
         {
-            title: 'Name',
-            dataIndex: 'name',
-            key: 'name',
+            title: 'First Name',
+            dataIndex: 'firstName',
+            key: 'firstName',
+            ...getColumnSearchProps('name')
+        },
+        {
+            title: 'Last Name',
+            dataIndex: 'lastName',
+            key: 'lastName',
             ...getColumnSearchProps('name')
         },
         {
@@ -151,6 +157,11 @@ export const columns = () => {
             title: 'Role',
             dataIndex: 'role',
             key: 'role'
+        },
+        {
+            title: 'Status',
+            dataIndex: 'status',
+            key: 'status'
         },
         {
             title: 'Actions',

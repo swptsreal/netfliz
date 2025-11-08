@@ -1,6 +1,7 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useMemo, useState } from 'react'
 import { useQuery } from '@apollo/client'
 import { GET_ALL_USERS } from '../../api/graphql/user'
+import { FORM_KEYS } from '../../constants/formKeys'
 
 const UserContext = createContext()
 
@@ -15,7 +16,9 @@ export const useUserContext = () => {
 }
 
 const UserProvider = ({ children }) => {
-    const { data, loading } = useQuery(GET_ALL_USERS, {
+    const [currentUser, setCurrentUser] = useState(null)
+    const [modalMode, setModalMode] = useState(FORM_KEYS.CREATE)
+    const { data, loading, refetch } = useQuery(GET_ALL_USERS, {
         variables: {
             page: 0,
             pageSize: 10,
@@ -23,7 +26,26 @@ const UserProvider = ({ children }) => {
             sort: null
         }
     })
-    return <UserContext.Provider value={{}}>{children}</UserContext.Provider>
+
+    console.log('current user', currentUser)
+
+    const contextValue = useMemo(() => {
+        return {
+            users: data?.getAllUser,
+            loadingUser: loading,
+            refetchUser: refetch,
+            currentUser,
+            setCurrentUser,
+            modalMode,
+            setModalMode
+        }
+    }, [data, loading, currentUser, modalMode])
+
+    return (
+        <UserContext.Provider value={contextValue}>
+            {children}
+        </UserContext.Provider>
+    )
 }
 
 export default UserProvider
