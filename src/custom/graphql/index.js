@@ -91,24 +91,13 @@ function errorLink() {
         if (graphQLErrors) {
             for (let err of graphQLErrors) {
                 if (err?.extensions?.code === 'Internal Server Error') {
-                    message.error(t('notification.500'))
+                    message.error('Có lỗi xảy ra!')
                 } else if (err?.extensions?.exception?.errno === 404) {
-                    message.error(t('notification.404'))
+                    message.error('Không tìm thấy tài nguyên!')
                 } else {
-                    graphQLErrors.forEach(({ error, locations, path }) => {
-                        message.error(
-                            `${
-                                error && error.split(':').length > 0
-                                    ? error.split(':')[
-                                          error.split(':').length - 1
-                                      ]
-                                    : error
-                            }`
-                        )
-                        console.log(
-                            `[GraphQL error]: Message: ${error}, Location: ${locations}, Path: ${path}`
-                        )
-                    })
+                    const { message: msg, path } = err
+                    message.error(msg || 'Có lỗi xảy ra!')
+                    console.log(`[GraphQL error]: ${JSON.stringify(err)}`)
 
                     switch (err.extensions.code) {
                         case 'UNAUTHENTICATED':
