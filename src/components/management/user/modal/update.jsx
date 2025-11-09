@@ -122,7 +122,8 @@ const UpdateUserModal = () => {
     const statusOptions = [
         { value: 'ACTIVE', label: 'Active' },
         { value: 'INACTIVE', label: 'Inactive' },
-        { value: 'BANNED', label: 'Banned' }
+        { value: 'BANNED', label: 'Banned' },
+        { value: 'DELETED', label: 'Deleted' }
     ]
 
     const title = () => {

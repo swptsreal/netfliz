@@ -3,7 +3,7 @@ import { DeleteTwoTone, EditTwoTone } from '@ant-design/icons'
 import React from 'react'
 import { FORM_KEYS } from '../../../../constants/formKeys'
 
-export const userMapper = (users = [], setModalMode, setCurrentUser) => {
+export const userMapper = (setModalMode, setCurrentUser, users = []) => {
     return users?.map((user) => {
         return {
             ...user,

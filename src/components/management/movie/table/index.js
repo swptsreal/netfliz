@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Table } from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import { movieMapper } from './mapper'
-import { movieColums } from './columns'
+import { movieColumns } from './columns'
 
 const MovieTable = () => {
     const {
@@ -64,7 +64,7 @@ const MovieTable = () => {
 
     return (
         <Table
-            columns={movieColums()}
+            columns={movieColumns()}
             dataSource={data}
             pagination={tableParams.pagination}
             loading={loadingMovie || loading}

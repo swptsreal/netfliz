@@ -26,7 +26,7 @@ const UserTable = () => {
     useEffect(() => {
         if (users) {
             setDataSource(
-                userMapper(users?.items, setModalMode, setCurrentUser)
+                userMapper(setModalMode, setCurrentUser, users?.items)
             )
             setTableParams({
                 pagination: {
