@@ -20,8 +20,8 @@ export const userMapper = (users = [], setModalMode, setCurrentUser) => {
                     <Button
                         icon={<DeleteTwoTone twoToneColor={'#ff0000'} />}
                         onClick={() => {
-                            // setModalMode(FORM_KEYS.DELETE)
-                            // changeEditModalState(item)
+                            setModalMode(FORM_KEYS.DELETE)
+                            setCurrentUser(user)
                         }}
                     />
                 </Space>

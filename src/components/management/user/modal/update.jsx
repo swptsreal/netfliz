@@ -1,10 +1,19 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { useUserContext } from '../../../../context/management/userContext'
-import { Button, Flex, Form, Input, Modal, Select } from 'antd'
+import {
+    Button,
+    Flex,
+    Form,
+    Input,
+    message,
+    Modal,
+    Select,
+    Typography
+} from 'antd'
 import { FORM_KEYS } from '../../../../constants/formKeys'
 import { useMutation } from '@apollo/client'
 import { CREATE_USER, UPDATE_USER_BY_ID } from '../../../../api/graphql/user'
-import { debounce } from 'lodash'
+import { debounce, isEmpty } from 'lodash'
 
 const UpdateUserModal = () => {
     const { currentUser, modalMode, setCurrentUser, setModalMode } =
@@ -13,6 +22,13 @@ const UpdateUserModal = () => {
     const [createUser, { loading: createLoading }] = useMutation(CREATE_USER)
     const [updateUser, { loading: updateLoading }] =
         useMutation(UPDATE_USER_BY_ID)
+
+    const openModal = useMemo(() => {
+        return (
+            !!currentUser &&
+            [FORM_KEYS.CREATE, FORM_KEYS.UPDATE].includes(modalMode)
+        )
+    }, [currentUser, modalMode])
 
     useEffect(() => {
         if (currentUser) {
@@ -26,10 +42,15 @@ const UpdateUserModal = () => {
                 id: currentUser?.id,
                 user: values
             }
-        }).then((r) => {
-            setCurrentUser(null)
-            setModalMode(FORM_KEYS.CREATE)
         })
+            .then((r) => {
+                setCurrentUser(null)
+                setModalMode(FORM_KEYS.NONE)
+                message.success('Operation successfully')
+            })
+            .catch((err) => {
+                console.log(err)
+            })
     }, 300)
 
     const handleUpdate = debounce((values = {}) => {
@@ -38,10 +59,15 @@ const UpdateUserModal = () => {
                 id: currentUser?.id,
                 user: values
             }
-        }).then((r) => {
-            setCurrentUser(null)
-            setModalMode(FORM_KEYS.CREATE)
         })
+            .then((r) => {
+                setCurrentUser(null)
+                setModalMode(FORM_KEYS.NONE)
+                message.success('Operation successfully')
+            })
+            .catch((err) => {
+                console.log(err)
+            })
     }, 300)
 
     const onFinish = () => {
@@ -49,8 +75,10 @@ const UpdateUserModal = () => {
             .then((values) => {
                 const updateData = {
                     email: values.email,
+                    password: values.password,
                     firstName: values.firstName,
                     lastName: values.lastName,
+                    phone: values.phone,
                     role: values.role,
                     status: values.status
                 }
@@ -70,6 +98,21 @@ const UpdateUserModal = () => {
         setModalMode(FORM_KEYS.CREATE)
     }
 
+    const passwordValidator = (rule, value, callback) => {
+        if (isEmpty(value)) {
+            callback()
+        }
+
+        const regex =
+            /^(?=.*\d)(?=.*[@$!%*?&#^()\-_=+.,])[A-Za-z\d@$!%*?&#^()\-_=+.,]{6,}$/
+
+        if (!regex.test(value)) {
+            callback('Password is invalid!')
+        } else {
+            callback()
+        }
+    }
+
     const roleOptions = [
         { value: 'ADMIN', label: 'Admin' },
         { value: 'USER', label: 'User' },
@@ -81,6 +124,14 @@ const UpdateUserModal = () => {
         { value: 'INACTIVE', label: 'Inactive' },
         { value: 'BANNED', label: 'Banned' }
     ]
+
+    const title = () => {
+        return (
+            <Typography.Text>
+                {modalMode === FORM_KEYS.UPDATE ? 'Update' : 'Create'}
+            </Typography.Text>
+        )
+    }
 
     const footer = () => {
         return (
@@ -97,10 +148,19 @@ const UpdateUserModal = () => {
         )
     }
 
+    const passwordHelpText = () => {
+        return (
+            <Typography.Text className={'text-white'}>
+                Password must be at least 6 characters long and contain at least
+                one letter, one number, and one special character.
+            </Typography.Text>
+        )
+    }
+
     return (
         <Modal
-            title={'Update user'}
-            open={!!currentUser}
+            title={title()}
+            open={openModal}
             onCancel={onCancel}
             footer={footer}
         >
@@ -125,6 +185,21 @@ const UpdateUserModal = () => {
                 <Form.Item
                     name="email"
                     label="Email"
+                    rules={[{ required: true }]}
+                >
+                    <Input />
+                </Form.Item>
+                <Form.Item
+                    name="password"
+                    label="Password (Leave blank to keep the same password)"
+                    rules={[{ validator: passwordValidator }]}
+                    tooltip={<>{passwordHelpText()}</>}
+                >
+                    <Input.Password />
+                </Form.Item>
+                <Form.Item
+                    name="phone"
+                    label="Phone"
                     rules={[{ required: true }]}
                 >
                     <Input />

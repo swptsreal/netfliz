@@ -17,7 +17,7 @@ export const useUserContext = () => {
 
 const UserProvider = ({ children }) => {
     const [currentUser, setCurrentUser] = useState(null)
-    const [modalMode, setModalMode] = useState(FORM_KEYS.CREATE)
+    const [modalMode, setModalMode] = useState(FORM_KEYS.NONE)
     const { data, loading, refetch } = useQuery(GET_ALL_USERS, {
         variables: {
             page: 0,
@@ -26,8 +26,6 @@ const UserProvider = ({ children }) => {
             sort: null
         }
     })
-
-    console.log('current user', currentUser)
 
     const contextValue = useMemo(() => {
         return {

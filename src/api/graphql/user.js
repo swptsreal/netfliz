@@ -22,6 +22,7 @@ export const GET_ALL_USERS = gql`
                 email
                 firstName
                 lastName
+                phone
                 role
                 status
                 createdAt

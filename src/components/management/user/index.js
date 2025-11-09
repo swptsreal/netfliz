@@ -3,6 +3,7 @@ import React from 'react'
 import UserToolbar from './toolbar/UserToolbar'
 import UserTable from './table'
 import UpdateUserModal from './modal/update'
+import DeleteUserModal from './modal/delete'
 
 const UserManagement = () => {
     return (
@@ -10,7 +11,7 @@ const UserManagement = () => {
             <UserToolbar />
             <UserTable />
             <UpdateUserModal />
-            {/*<DeleteUserModal />*/}
+            <DeleteUserModal />
         </UserProvider>
     )
 }
