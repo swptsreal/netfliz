@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react'
-import { Button, Col, Form, Input, Modal, Row, Select } from 'antd'
-import { profiles } from '../../resource/profile/profile'
+import React, { useEffect, useMemo } from 'react'
+import { Button, Col, Flex, Form, Input, Modal, Row, Select } from 'antd'
 import { EditOutlined } from '@ant-design/icons'
 import { useProfileContext } from '../../context/profileContext'
 import defaultProfile from '../../assets/img/200.png'
@@ -9,91 +8,125 @@ import {
     UPDATE_USER_PROFILE
 } from '../../api/graphql/profile'
 import { useMutation } from '@apollo/client'
-import { useAuthedContext } from '../../context/authedContext'
 import { useAppContext } from '../../context/appContext'
+import { FORM_KEYS } from '../../constants/formKeys'
 
 const EditProfile = () => {
     const [form] = Form.useForm()
     const {
-        currProfile,
-        isEditing,
-        setIsEditing,
-        setEditProfile,
+        currentProfile,
+        setCurrentProfile,
         formMode,
+        setFormMode,
         refetchProfile
     } = useProfileContext()
-    const { authedUser } = useAuthedContext()
     const { changeRequesting } = useAppContext()
 
     const [createProfile] = useMutation(CREATE_USER_PROFILE)
     const [updateProfile] = useMutation(UPDATE_USER_PROFILE)
 
-    const onFinish = (values) => {
-        changeRequesting(true)
-        if (formMode === 'add') {
+    const openModal = useMemo(() => {
+        return [FORM_KEYS.CREATE, FORM_KEYS.UPDATE].includes(formMode)
+    }, [formMode])
+
+    const handleUpdate = (values) => {
+        const updateData = {
+            name: values?.name,
+            avatar: '',
+            status: 'ACTIVE',
+            type: values?.type,
+            password: '',
+            description: values?.description
+        }
+
+        if (formMode === FORM_KEYS.CREATE) {
             createProfile({
                 variables: {
-                    userId: authedUser?.id,
-                    name: values.name,
-                    avatar: '',
-                    status: 'active',
-                    type: 'DEFAULT',
-                    password: '',
-                    description: ''
+                    profile: updateData
                 }
             }).then((r) => {
-                setIsEditing(false)
                 changeRequesting(false)
+                setFormMode(FORM_KEYS.NONE)
                 refetchProfile()
             })
-        } else if (formMode === 'update') {
+        } else if (formMode === FORM_KEYS.UPDATE) {
             updateProfile({
                 variables: {
-                    id: currProfile?.id,
-                    userId: authedUser?.id,
-                    name: values.name,
-                    avatar: '',
-                    status: 'active',
-                    type: 'DEFAULT',
-                    password: '',
-                    description: values.description
+                    id: currentProfile?.id,
+                    profile: updateData
                 }
             }).then((r) => {
-                setIsEditing(false)
                 changeRequesting(false)
+                setFormMode(FORM_KEYS.NONE)
                 refetchProfile()
             })
         }
+    }
+
+    const onFinish = () => {
+        form.validateFields()
+            .then((values) => {
+                handleUpdate(values)
+            })
+            .catch((err) => console.log(err))
     }
 
     const onCancel = () => {
-        setIsEditing(false)
-        setEditProfile(false)
+        setCurrentProfile({})
+        setFormMode(FORM_KEYS.NONE)
     }
 
     useEffect(() => {
-        if (formMode === 'add') {
-            form.resetFields()
-        } else if (formMode === 'update') {
-            form.setFieldsValue({
-                name: currProfile?.name,
-                limit: currProfile?.limit,
-                description: currProfile?.description
-            })
+        if (currentProfile) {
+            form.setFieldsValue(currentProfile)
         }
-    }, [formMode, currProfile])
+    }, [currentProfile])
+
+    const typeOptions = [
+        { value: 'DEFAULT', label: 'Tất cả mọi người' },
+        { value: 'KIDS', label: 'Trẻ em' },
+        { value: 'ADULT', label: 'Người lớn' }
+    ]
+
+    const title = () => {
+        return (
+            <p className={'text-2xl ml-4'}>
+                {formMode === FORM_KEYS.CREATE
+                    ? 'Thêm mới hồ sơ'
+                    : 'Chỉnh sửa hồ sơ'}
+            </p>
+        )
+    }
+
+    const footer = () => {
+        return (
+            <Flex align={'center'}>
+                <Button
+                    className={
+                        'px-12 py-2 mt-8 h-max btn-secondary-light bg-white text-black'
+                    }
+                    size={'large'}
+                    onClick={onFinish}
+                >
+                    <p className={'text-2xl'}>Lưu</p>
+                </Button>
+                <Button
+                    className={'px-12 py-2 mt-8 h-max btn-secondary-dark ml-4'}
+                    size={'large'}
+                    onClick={onCancel}
+                >
+                    <p className={'text-2xl'}>Hủy</p>
+                </Button>
+            </Flex>
+        )
+    }
 
     return (
         <Modal
-            title={
-                <p className={'text-2xl ml-4'}>
-                    {formMode === 'add' ? 'Thêm mới hồ sơ' : 'Chỉnh sửa hồ sơ'}
-                </p>
-            }
-            footer={null}
-            onOk={() => setIsEditing(false)}
-            onCancel={() => setIsEditing(false)}
-            open={isEditing}
+            title={title()}
+            footer={footer}
+            onCancel={onCancel}
+            open={openModal}
         >
             <Form
                 form={form}
@@ -108,8 +141,8 @@ const EditProfile = () => {
                         <div className={'relative'}>
                             <img
                                 className={'h-full w-full'}
-                                src={currProfile?.image || defaultProfile}
-                                alt={currProfile?.name}
+                                src={currentProfile?.image || defaultProfile}
+                                alt={currentProfile?.name}
                             />
                             <div
                                 className={'edit-profile'}
@@ -128,7 +161,12 @@ const EditProfile = () => {
                             <Form.Item
                                 label={'Tên'}
                                 name={'name'}
-                                initialValue={currProfile?.name}
+                                rules={[
+                                    {
+                                        required: true,
+                                        message: 'Name is required'
+                                    }
+                                ]}
                             >
                                 <Input
                                     size={'large'}
@@ -137,22 +175,8 @@ const EditProfile = () => {
                                     }
                                 />
                             </Form.Item>
-                            <Form.Item
-                                label={'Giới hạn xem'}
-                                name={'limit'}
-                                initialValue={0}
-                            >
-                                <Select size={'large'}>
-                                    <Select.Option value={0}>
-                                        Tất cả mọi người
-                                    </Select.Option>
-                                    <Select.Option value={1}>
-                                        Trẻ em
-                                    </Select.Option>
-                                    <Select.Option value={2}>
-                                        Người lớn
-                                    </Select.Option>
-                                </Select>
+                            <Form.Item label={'Giới hạn xem'} name={'type'}>
+                                <Select size={'large'} options={typeOptions} />
                             </Form.Item>
                             <Form.Item label={'Mô tả'} name={'description'}>
                                 <Input.TextArea
@@ -165,26 +189,6 @@ const EditProfile = () => {
                         </div>
                     </Col>
                 </Row>
-                <div className={'flex items-center'}>
-                    <Button
-                        className={
-                            'px-12 py-2 mt-8 h-max btn-secondary-light bg-white text-black'
-                        }
-                        size={'large'}
-                        onClick={() => form.submit()}
-                    >
-                        <p className={'text-2xl'}>Lưu</p>
-                    </Button>
-                    <Button
-                        className={
-                            'px-12 py-2 mt-8 h-max btn-secondary-dark ml-4'
-                        }
-                        size={'large'}
-                        onClick={onCancel}
-                    >
-                        <p className={'text-2xl'}>Hủy</p>
-                    </Button>
-                </div>
             </Form>
         </Modal>
     )

@@ -1,21 +1,18 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button } from 'antd'
 import { Link } from 'react-router-dom'
 import { useAppContext } from '../../context/appContext'
 import { useProfileContext } from '../../context/profileContext'
 import defaultProfile from '../../assets/img/200.png'
+import { FORM_KEYS } from '../../constants/formKeys'
 
 const ProfileContent = () => {
     const { changeRequesting } = useAppContext()
-    const {
-        profiles,
-        editProfile,
-        setIsEditing,
-        setCurrProfile,
-        setEditProfile,
-        setFormMode
-    } = useProfileContext()
+    const { profiles, currentProfile, setCurrentProfile, setFormMode } =
+        useProfileContext()
+
+    const [editProfile, setEditProfile] = useState(false)
 
     return (
         <div
@@ -55,9 +52,8 @@ const ProfileContent = () => {
                                         <div
                                             className={'edit-outlined'}
                                             onClick={() => {
-                                                setIsEditing(true)
-                                                setCurrProfile(profile)
-                                                setFormMode('update')
+                                                setCurrentProfile(profile)
+                                                setFormMode(FORM_KEYS.UPDATE)
                                             }}
                                         >
                                             <EditOutlined />
@@ -81,9 +77,8 @@ const ProfileContent = () => {
                             <PlusOutlined
                                 className={'text-5xl text-white'}
                                 onClick={() => {
-                                    setIsEditing(true)
-                                    setCurrProfile(null)
-                                    setFormMode('add')
+                                    setCurrentProfile({})
+                                    setFormMode(FORM_KEYS.CREATE)
                                 }}
                             />
                         </div>
