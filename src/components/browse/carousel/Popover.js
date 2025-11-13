@@ -3,8 +3,8 @@ import witcher from '../../../assets/img/witcher.jpg'
 import React from 'react'
 import PropTypes from 'prop-types'
 import ButtonIcon from '../../../custom/button/ButtonIcon'
-import { useBrowseContext } from '../../../context/browseContext'
 import screenful from 'screenfull'
+import { useBrowseControlContext } from '../../../context/browseControlContext'
 
 const CarouselPopover = ({ movie }) => {
     const {
@@ -13,7 +13,7 @@ const CarouselPopover = ({ movie }) => {
         setTrailerPlaying,
         setMoviePlaying,
         playerRef
-    } = useBrowseContext()
+    } = useBrowseControlContext()
 
     const toggleFullScreen = () => {
         const delayFn = setTimeout(() => {

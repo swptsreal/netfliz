@@ -17,7 +17,7 @@ const MovieInfo = ({ movie }) => {
                         <span>{movie?.runtime}</span>
                     </div>
                     <div className={'flex gap-2'}>
-                        {movie?.genre?.split(', ').map((genre, index) => (
+                        {movie?.genre?.map((genre, index) => (
                             <span key={index}>{genre}</span>
                         ))}
                     </div>

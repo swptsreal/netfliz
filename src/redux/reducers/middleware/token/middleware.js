@@ -1,7 +1,7 @@
-import { call, put, takeEvery, fork } from '@redux-saga/core/effects'
+import { call, fork, put, takeEvery } from '@redux-saga/core/effects'
 import { loginSuccess, logoutStart } from '../../../actions/login/actions'
 import { loginTypes } from '../../../actions/login/Types'
-import { getMe, getToken } from '../../../../api/common/login/api'
+import { getMe, getToken } from '../../../../api/common/login'
 import { message } from 'antd'
 import { saveToken } from '../../../../utils/authUtils'
 

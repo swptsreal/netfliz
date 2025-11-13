@@ -1,5 +1,5 @@
 import { call, fork, put, takeEvery } from '@redux-saga/core/effects'
-import { getMe, logout, signIn } from '../../../../api/common/login/api'
+import { getMe, logout, signIn } from '../../../../api/common/login'
 import {
     clearLogin,
     loginError,
@@ -25,7 +25,10 @@ function* onLoginStartAsync(action) {
         }
     } catch (error) {
         yield put(loginError(error?.message))
-        message.error(error?.response?.data?.message || 'Đã có lỗi xảy ra. Vui lòng thử lại sau!')
+        message.error(
+            error?.response?.data?.message ||
+                'Đã có lỗi xảy ra. Vui lòng thử lại sau!'
+        )
     }
 }
 
@@ -52,7 +55,7 @@ function* onLogout() {
     yield takeEvery(loginTypes.LOGOUT, onLogoutStartAsync)
 }
 
-function * onLoginSuccessStartAsync(action) {
+function* onLoginSuccessStartAsync(action) {
     try {
         if (action?.user && action?.user?.id) {
             yield put(clearLogin())

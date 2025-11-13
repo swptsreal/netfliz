@@ -1,7 +1,12 @@
 import axios from 'axios'
 import { BASE_PATH } from '../../config/Url'
-import { getLocalJwtToken, getRefreshToken, removeTokens, saveToken } from '../../utils/authUtils'
-import { refreshToken } from '../../api/common/login/api'
+import {
+    getLocalJwtToken,
+    getRefreshToken,
+    removeTokens,
+    saveToken
+} from '../../utils/authUtils'
+import { refreshToken } from '../../api/common/login'
 
 const netflizAxios = axios.create({
     baseURL: `${BASE_PATH}/api/v1`,

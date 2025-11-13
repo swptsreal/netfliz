@@ -8,7 +8,7 @@ import {
 } from '@apollo/client'
 import { onError } from '@apollo/client/link/error'
 import { message } from 'antd'
-import { refreshToken } from '../../api/common/login/api'
+import { refreshToken } from '../../api/common/login'
 import { t } from 'i18next'
 import { GRAPHQL_URL } from '../../config/Url'
 import {

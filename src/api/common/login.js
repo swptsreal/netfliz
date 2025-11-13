@@ -1,5 +1,5 @@
-import { BASE_PATH } from '../../../config/Url'
-import netflizAxios from '../../../custom/axios/base'
+import { BASE_PATH } from '../../config/Url'
+import netflizAxios from '../../custom/axios/base'
 
 const BASE_URL_LOGIN = `${BASE_PATH}/api/v1/auth/authenticate`
 const BASE_URL_TOKEN = `${BASE_PATH}/api/v1/auth/token`

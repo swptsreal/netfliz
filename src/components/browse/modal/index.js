@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Button, Divider, Modal } from 'antd'
 import MovieInfo from './info'
 import Episodes from './episodes'
@@ -6,9 +6,9 @@ import About from './about'
 import { CaretRightFilled } from '@ant-design/icons'
 import ButtonIcon from '../../../custom/button/ButtonIcon'
 import Suggest from './suggest'
-import { useBrowseContext } from '../../../context/browseContext'
 import YoutubeTrailer from '../../youtube/YoutubeTrailer'
 import screenful from 'screenfull'
+import { useBrowseControlContext } from '../../../context/browseControlContext'
 
 const MovieModal = () => {
     const {
@@ -20,7 +20,7 @@ const MovieModal = () => {
         setTrailerMuted,
         setMoviePlaying,
         playerRef
-    } = useBrowseContext()
+    } = useBrowseControlContext()
 
     const toggleFullScreen = () => {
         const delayFn = setTimeout(() => {

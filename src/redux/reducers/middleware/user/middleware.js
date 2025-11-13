@@ -1,6 +1,6 @@
 import { call, fork, put, takeEvery } from '@redux-saga/core/effects'
 import { loginTypes } from '../../../actions/login/Types'
-import { getMe } from '../../../../api/common/login/api'
+import { getMe } from '../../../../api/common/login'
 import { clearLogin, loginSuccess } from '../../../actions/login/actions'
 import { BASE_HOME } from '../../../../config/Url'
 
