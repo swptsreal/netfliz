@@ -3,7 +3,7 @@ import { useAuthedContext } from './authedContext'
 import { useAppContext } from './appContext'
 import { useQuery } from '@apollo/client'
 import { GET_USER_PROFILES } from '../api/graphql/profile'
-import { useSelector } from 'react-redux'
+import { FORM_KEYS } from '../constants/formKeys'
 
 const ProfileContext = createContext({})
 
@@ -13,10 +13,8 @@ const ProfileContextProvider = ({ children }) => {
     const { authedUser } = useAuthedContext()
     const { isRequesting } = useAppContext()
 
-    const [formMode, setFormMode] = useState('add')
-    const [editProfile, setEditProfile] = useState(false)
-    const [currProfile, setCurrProfile] = useState(null)
-    const [isEditing, setIsEditing] = useState(false)
+    const [formMode, setFormMode] = useState(FORM_KEYS.NONE)
+    const [currentProfile, setCurrentProfile] = useState(null)
 
     const {
         data: profileData,
@@ -30,29 +28,16 @@ const ProfileContextProvider = ({ children }) => {
         skip: !authedUser
     })
 
-    const contexValue = useMemo(
+    const contextValue = useMemo(
         () => ({
-            editProfile,
-            setEditProfile,
-            currProfile,
-            setCurrProfile,
-            isEditing,
-            setIsEditing,
+            currentProfile,
+            setCurrentProfile,
             profiles: profileData?.getAllProfileByUserId,
             refetchProfile,
             formMode,
             setFormMode
         }),
-        [
-            editProfile,
-            setEditProfile,
-            currProfile,
-            setCurrProfile,
-            isEditing,
-            setIsEditing,
-            profileData,
-            formMode
-        ]
+        [currentProfile, setCurrentProfile, profileData, formMode]
     )
 
     return (
@@ -60,7 +45,7 @@ const ProfileContextProvider = ({ children }) => {
         !profileLoading &&
         !profileError &&
         !isRequesting && (
-            <ProfileContext.Provider value={contexValue}>
+            <ProfileContext.Provider value={contextValue}>
                 {children}
             </ProfileContext.Provider>
         )

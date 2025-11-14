@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
-import { Modal, Spin } from 'antd'
+import { Modal } from 'antd'
+import GlobalLoading from '../components/common/GlobalLoading'
 
 export const AppContext = React.createContext({})
 export const useAppContext = () => React.useContext(AppContext)
@@ -67,7 +68,7 @@ const AppContextProvider = ({ children }) => {
     return (
         <AppContext.Provider value={getValuesContext}>
             {children}
-
+            <GlobalLoading spinning={isRequesting} />
             <Modal
                 open={openWarning}
                 onCancel={() => setOpenWarning(false)}
@@ -78,7 +79,6 @@ const AppContextProvider = ({ children }) => {
                 Bạn đang chỉnh sửa dữ liệu. Nếu thoát ra ngoài, dữ liệu sẽ bị
                 mất. Bạn vẫn muốn thoát?
             </Modal>
-            <Spin spinning={isRequesting} fullscreen />
         </AppContext.Provider>
     )
 }
