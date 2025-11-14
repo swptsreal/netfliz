@@ -9,9 +9,7 @@ import { FORM_KEYS } from '../../constants/formKeys'
 
 const ProfileContent = () => {
     const { changeRequesting } = useAppContext()
-    const { profiles, currentProfile, setCurrentProfile, setFormMode } =
-        useProfileContext()
-
+    const { profiles, setCurrentProfile, setFormMode } = useProfileContext()
     const [editProfile, setEditProfile] = useState(false)
 
     return (

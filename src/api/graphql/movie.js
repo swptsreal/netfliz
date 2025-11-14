@@ -82,11 +82,8 @@ export const GET_MOVIE_BY_CATEGORY = gql`
 export const GET_MOVIES_BY_GENRES = gql`
     query GetMoviesByGenres($request: MovieByGenreRequest!) {
         getMoviesByGenres(request: $request) {
-            page
-            pageSize
-            total
-            totalPages
-            items {
+            genre
+            movies {
                 id
                 title
                 year

@@ -39,6 +39,10 @@ export async function getMe(jwtToken) {
 }
 
 export async function refreshToken(refreshToken) {
+    if (!refreshToken) {
+        return {}
+    }
+
     const response = await netflizAxios.post(BASE_URL_REFRESH_TOKEN, {
         refreshTokenCode: refreshToken
     })

@@ -1,5 +1,5 @@
 import { Card, Flex } from 'antd'
-import witcher from '../../../assets/img/witcher.jpg'
+import defaultCard from '../../../assets/img/witcher.jpg'
 import React from 'react'
 import PropTypes from 'prop-types'
 import ButtonIcon from '../../../custom/button/ButtonIcon'
@@ -32,11 +32,7 @@ const CarouselPopover = ({ movie }) => {
             <Card bordered={false} className={'w-full h-full carousel-card'}>
                 <Flex vertical className={'h-full w-full'}>
                     <img
-                        src={
-                            movie?.images?.length > 0
-                                ? movie?.images[1]
-                                : witcher
-                        }
+                        src={movie?.poster || defaultCard}
                         alt={movie?.title}
                         className={'h-[60%]'}
                         style={{

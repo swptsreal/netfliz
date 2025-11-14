@@ -9,7 +9,7 @@ import { videoJsOptions } from '../player/videoOptions'
 import { useBrowseControlContext } from '../../context/browseControlContext'
 
 const BrowseContent = () => {
-    const { movieByCategory } = useBrowseContext()
+    const { movieByGenres, movieGenres } = useBrowseContext()
     const { moviePlaying } = useBrowseControlContext()
 
     const testSrc =
@@ -28,19 +28,27 @@ const BrowseContent = () => {
         poster: testPoster
     }
 
+    const getGenreTitle = (name) => {
+        const genre = movieGenres?.find(
+            (genre) => genre?.name?.toLowerCase() === name
+        )
+
+        return genre?.title
+    }
+
     return (
         <Layout.Content className={'bg-[#141414] h-max'}>
-            {movieByCategory?.map(
+            {movieByGenres?.map(
                 (carousel, index) =>
                     carousel?.movies?.length > 5 && (
                         <div
-                            key={carousel?.category}
+                            key={carousel?.genre}
                             style={{
                                 marginTop: '3vh'
                             }}
                         >
                             <Carousels
-                                title={carousel?.category}
+                                title={getGenreTitle(carousel?.genre)}
                                 data={carousel?.movies}
                             />
                         </div>

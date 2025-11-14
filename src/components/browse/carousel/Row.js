@@ -1,5 +1,5 @@
 import { Card, Col, Popover, Row } from 'antd'
-import witcher from '../../../assets/img/witcher.jpg'
+import defaultCard from '../../../assets/img/witcher.jpg'
 import React from 'react'
 import CarouselPopover from './Popover'
 import PropTypes from 'prop-types'
@@ -24,11 +24,7 @@ const CarouselRow = ({ items }) => {
                             className={'carousel-card'}
                             cover={
                                 <img
-                                    src={
-                                        item?.images?.length > 0
-                                            ? item?.images[1]
-                                            : witcher
-                                    }
+                                    src={item?.poster || defaultCard}
                                     className={'w-full h-full'}
                                     alt={items?.title}
                                 />

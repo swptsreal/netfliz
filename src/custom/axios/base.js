@@ -3,7 +3,6 @@ import { BASE_PATH } from '../../config/Url'
 import {
     getLocalJwtToken,
     getRefreshToken,
-    removeTokens,
     saveToken
 } from '../../utils/authUtils'
 import { refreshToken } from '../../api/common/login'
@@ -76,22 +75,24 @@ netflizAxios.interceptors.response.use(
 
             try {
                 const tokenRefresh = getRefreshToken()
-                if (!tokenRefresh) throw new Error('No refresh token')
+                if (!tokenRefresh) {
+                    console.log('No token refresh found.')
+                    return Promise.reject()
+                }
 
                 // Gọi API refresh token
                 const res = refreshToken(tokenRefresh)
 
-                const newAccessToken = res.data?.accessToken
+                const { accessToken, refreshToken } = res.data
                 saveToken(res?.data)
 
-                netflizAxios.defaults.headers.Authorization = `Bearer ${newAccessToken}`
-                processQueue(null, newAccessToken)
+                netflizAxios.defaults.headers.Authorization = `Bearer ${accessToken}`
+                processQueue(null, accessToken)
 
                 // Retry lại request ban đầu
                 return netflizAxios(originalRequest)
             } catch (err) {
                 processQueue(err, null)
-                removeTokens()
                 window.location.href = '/login'
                 return Promise.reject(err)
             } finally {
