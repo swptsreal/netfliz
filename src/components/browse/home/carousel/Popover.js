@@ -1,10 +1,10 @@
 import { Card, Flex } from 'antd'
-import defaultCard from '../../../assets/img/witcher.jpg'
+import defaultCard from '../../../../assets/img/witcher.jpg'
 import React from 'react'
 import PropTypes from 'prop-types'
-import ButtonIcon from '../../../custom/button/ButtonIcon'
+import ButtonIcon from '../../../../custom/button/ButtonIcon'
 import screenful from 'screenfull'
-import { useBrowseControlContext } from '../../../context/browseControlContext'
+import { useBrowseControlContext } from '../../../../context/browseControlContext'
 
 const CarouselPopover = ({ movie }) => {
     const {

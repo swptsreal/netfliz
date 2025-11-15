@@ -1,6 +1,6 @@
 import React, { createRef, useEffect, useState } from 'react'
 import { Carousel } from 'antd'
-import { forYou } from '../../../resource/browse/movie'
+import { forYou } from '../../../../resource/browse/movie'
 import PropTypes from 'prop-types'
 import { RightOutlined } from '@ant-design/icons'
 import { redirect } from 'react-router-dom'

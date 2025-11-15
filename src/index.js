@@ -8,7 +8,7 @@ import i18n from './translation/i18n'
 import DocumentMeta from 'react-document-meta'
 import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
-import { ConfigProvider } from 'antd'
+import { ConfigProvider, theme } from 'antd'
 import vi_VN from 'antd/es/locale/vi_VN'
 import en_US from 'antd/es/locale/en_US'
 import { ApolloProvider } from '@apollo/client'
@@ -57,6 +57,8 @@ const meta = {
     }
 }
 
+const darkTheme = localStorage.getItem('theme') === 'dark'
+
 root.render(
     <I18nextProvider i18n={i18n}>
         <DocumentMeta {...meta}>
@@ -68,6 +70,11 @@ root.render(
                                 ? en_US
                                 : vi_VN
                         }
+                        theme={{
+                            algorithm: darkTheme
+                                ? theme.darkAlgorithm
+                                : theme.defaultAlgorithm
+                        }}
                     >
                         <ApolloProvider client={client}>
                             <App />

@@ -113,6 +113,43 @@ export const GET_MOVIES_BY_GENRES = gql`
     }
 `
 
+export const GET_MOVIES_BY_FILTER = gql`
+    query GetMoviesByFilter($request: MovieFilterRequest!) {
+        getMoviesByFilter(request: $request) {
+            page
+            pageSize
+            total
+            totalPages
+            items {
+                id
+                title
+                year
+                trailer
+                rated
+                released
+                runtime
+                genre
+                director
+                writer
+                actors
+                plot
+                languages
+                country
+                awards
+                poster
+                nfFileId
+                metaScore
+                imdbRating
+                imdbVotes
+                type
+                response
+                images
+                categories
+            }
+        }
+    }
+`
+
 export const CREATE_MOVIE = gql`
     mutation CreateMovie($movie: MovieInput!) {
         createMovie(movie: $movie) {

@@ -4,11 +4,11 @@ import MovieInfo from './info'
 import Episodes from './episodes'
 import About from './about'
 import { CaretRightFilled } from '@ant-design/icons'
-import ButtonIcon from '../../../custom/button/ButtonIcon'
+import ButtonIcon from '../../../../custom/button/ButtonIcon'
 import Suggest from './suggest'
-import YoutubeTrailer from '../../youtube/YoutubeTrailer'
+import YoutubeTrailer from '../../../youtube/YoutubeTrailer'
 import screenful from 'screenfull'
-import { useBrowseControlContext } from '../../../context/browseControlContext'
+import { useBrowseControlContext } from '../../../../context/browseControlContext'
 
 const MovieModal = () => {
     const {

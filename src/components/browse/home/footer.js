@@ -6,7 +6,7 @@ import {
     YoutubeOutlined
 } from '@ant-design/icons'
 import { Col, Row } from 'antd'
-import { footerItems } from '../../resource/browse/footer'
+import { footerItems } from '../../../resource/browse/footer'
 
 const BrowseFooter = () => {
     const rows = Math.ceil(footerItems.length / 4)
