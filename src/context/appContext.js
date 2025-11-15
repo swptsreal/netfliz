@@ -68,7 +68,7 @@ const AppContextProvider = ({ children }) => {
     return (
         <AppContext.Provider value={getValuesContext}>
             {children}
-            <GlobalLoading spinning={isRequesting} />
+            {isRequesting && <GlobalLoading spinning={isRequesting} />}
             <Modal
                 open={openWarning}
                 onCancel={() => setOpenWarning(false)}

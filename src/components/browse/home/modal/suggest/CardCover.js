@@ -1,5 +1,5 @@
-import witcher from '../../../../assets/img/witcher.jpg'
-import ButtonIcon from '../../../../custom/button/ButtonIcon'
+import witcher from '../../../../../assets/img/witcher.jpg'
+import ButtonIcon from '../../../../../custom/button/ButtonIcon'
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 

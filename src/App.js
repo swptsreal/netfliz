@@ -8,11 +8,13 @@ import SettingRouter from './components/setting/Router'
 import LoginPage from './components/login'
 import SignupPage from './components/signup'
 import Profile from './components/profile'
-import Browse from './components/browse'
 import AuthedContextProvider from './context/authedContext'
 import Page403 from './common/error/Page403'
 import ManagementRouter from './router/management/router'
-import TestPlayer from './components/player/TestPlayer'
+import Browse from './components/browse/home'
+import BrowseContent from './components/browse/home/content'
+import BrowseSearch from './components/browse/search'
+import React from 'react'
 
 function App() {
     return (
@@ -30,7 +32,10 @@ function App() {
                         <Route path="login" element={<LoginPage />} />
                         <Route path="profile" element={<Profile />} />
                         <Route path="signup" element={<SignupPage />} />
-                        <Route path="browse/*" element={<Browse />} />
+                        <Route path="browse" element={<Browse />}>
+                            <Route index element={<BrowseContent />} />
+                            <Route path="search" element={<BrowseSearch />} />
+                        </Route>
                         <Route
                             path="management/*"
                             element={<ManagementRouter />}

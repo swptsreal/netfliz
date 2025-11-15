@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import witcher from '../../../assets/img/witcher.jpg'
-import { episodes } from '../../../resource/browse/episodes'
-import ButtonIcon from '../../../custom/button/ButtonIcon'
+import witcher from '../../../../assets/img/witcher.jpg'
+import { episodes } from '../../../../resource/browse/episodes'
+import ButtonIcon from '../../../../custom/button/ButtonIcon'
 
 const Episodes = () => {
     const [currentEpisode, setCurrentEpisode] = useState(null)

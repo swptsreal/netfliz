@@ -1,9 +1,8 @@
 import React, { useMemo } from 'react'
 import { Card, Col, Row, Space, Typography } from 'antd'
-import { episodes } from '../../../../resource/browse/episodes'
 import CardCover from './CardCover'
 import CardDes from './CardDes'
-import { useBrowseContext } from '../../../../context/browseContext'
+import { useBrowseContext } from '../../../../../context/browseContext'
 import _ from 'lodash'
 
 const Suggest = () => {

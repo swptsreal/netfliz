@@ -1,5 +1,5 @@
 import { Card, Col, Popover, Row } from 'antd'
-import defaultCard from '../../../assets/img/witcher.jpg'
+import defaultCard from '../../../../assets/img/witcher.jpg'
 import React from 'react'
 import CarouselPopover from './Popover'
 import PropTypes from 'prop-types'

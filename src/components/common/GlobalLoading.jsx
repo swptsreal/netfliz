@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import Spinner from './Spinner'
 
 const GlobalLoading = ({ spinning }) => {
     const [fadeOut, setFadeOut] = useState(false)
@@ -42,10 +43,7 @@ const GlobalLoading = ({ spinning }) => {
                     </svg>
                 </div>
 
-                <div className="global-loading-spinner">
-                    <div className="in"></div>
-                    <div className="out"></div>
-                </div>
+                <Spinner />
                 <p className="global-loading-text">LOADING</p>
             </div>
         </div>

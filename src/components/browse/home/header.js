@@ -1,11 +1,14 @@
 import React from 'react'
 import { Dropdown, Layout } from 'antd'
 import { BellOutlined, SearchOutlined } from '@ant-design/icons'
-import { listItems } from '../../resource/browse/listItems'
-import mainLogo from '../../assets/icon/logo.png'
+import { listItems } from '../../../resource/browse/listItems'
+import mainLogo from '../../../assets/icon/logo.png'
 import { Link } from 'react-router-dom'
+import GenreDropdown from './genre'
+import { useBrowseContext } from '../../../context/browseContext'
 
 const BrowseHeader = () => {
+    const { movieGenres } = useBrowseContext()
     const items = [...listItems]
 
     return (
@@ -30,7 +33,7 @@ const BrowseHeader = () => {
                 <div className={'flex flex-1 justify-between'}>
                     <div className={'flex items-center gap-5 ml-4 text-white'}>
                         <span className={'nav-item'}>Home</span>
-                        <span className={'nav-item'}>TV Shows</span>
+                        <GenreDropdown genres={movieGenres} />
                         <span className={'nav-item'}>Movies</span>
                         <span className={'nav-item'}>New & Popular</span>
                         <span className={'nav-item'}>My List</span>

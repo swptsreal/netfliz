@@ -1,4 +1,4 @@
-import ButtonIcon from '../../../../custom/button/ButtonIcon'
+import ButtonIcon from '../../../../../custom/button/ButtonIcon'
 import { Typography } from 'antd'
 import React from 'react'
 import PropTypes from 'prop-types'
