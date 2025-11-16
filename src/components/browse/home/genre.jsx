@@ -15,7 +15,7 @@ const GenreDropdown = ({ genres }) => {
                                 .map((genre, i) => (
                                     <Row className="item" key={i}>
                                         <Link
-                                            to={`search?genre=${genre?.slug}`}
+                                            to={`search?genres=${genre?.slug}`}
                                         >
                                             {genre?.title}
                                         </Link>

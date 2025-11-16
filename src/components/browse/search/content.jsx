@@ -7,7 +7,7 @@ import { debounce } from 'lodash'
 import ListLoading from '../../common/ListLoading'
 
 const BrowseSearchContent = () => {
-    const { dataMovies, loadingMovies, fetchDataMovies } =
+    const { dataMovies, loadingMovies, fetchDataMovies, changeFilterRequest } =
         useBrowseSearchContext()
     const [dataSource, setDataSource] = useState([])
     const [loading, setLoading] = useState(false)
@@ -29,18 +29,17 @@ const BrowseSearchContent = () => {
         }
     }, [dataMovies])
 
-    useEffect(() => {
-        if (pagination.current) {
-            fetchData()
-        }
-    }, [pagination.current])
-
-    const fetchData = debounce(() => {
+    const fetchData = debounce((page, size) => {
         setLoading(true)
+        changeFilterRequest({
+            page: page,
+            pageSize: size
+        })
+
         fetchDataMovies({
             request: {
-                page: pagination.current,
-                pageSize: pagination.pageSize
+                page: page,
+                pageSize: size
             }
         }).then(() => {
             setLoading(false)
@@ -53,10 +52,9 @@ const BrowseSearchContent = () => {
             current: page,
             pageSize: pageSize
         })
-    }
 
-    console.log('dataSource', dataSource)
-    console.log('pagination', pagination)
+        fetchData(page, pageSize)
+    }
 
     const cover = (movie) => {
         return (
