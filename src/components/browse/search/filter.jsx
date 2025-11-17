@@ -1,11 +1,20 @@
 import { Button, Col, Flex, Row } from 'antd'
 import PropTypes from 'prop-types'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 
 const BrowseSearchFilter = ({ filter }) => {
-    const [searchParams] = useSearchParams()
-    const params = Object.fromEntries(searchParams.entries())
+    const [searchParams, setSearchParams] = useSearchParams()
+    const [activeFilters, setActiveFilters] = useState({})
     const navigate = useNavigate()
+
+    useEffect(() => {
+        const initialFilters = {}
+        searchParams.forEach((value, key) => {
+            initialFilters[key] = value
+        })
+        setActiveFilters(initialFilters)
+    }, [])
 
     const columns = [
         { key: 'Thể loại', value: 'genres', multiple: true },
@@ -17,47 +26,58 @@ const BrowseSearchFilter = ({ filter }) => {
     ]
 
     const onSelect = (type, slug, multiple) => {
-        if (type?.includes('all-')) {
-            searchParams.delete(type?.split('-')[1])
-            return
-        }
-        const old = searchParams.get(type)?.split(',') || []
-        searchParams.delete(type)
+        setActiveFilters((prev) => {
+            const newFilters = { ...prev }
+            const typeKey = type.replace('all-', '')
 
-        if (multiple) {
-            if (old.includes(slug)) {
-                old.splice(old.indexOf(slug), 1)
-            } else {
-                old.push(slug)
+            if (type.includes('all-')) {
+                const { [typeKey]: _, ...rest } = newFilters
+                return rest
             }
-            searchParams.append(type, old.join(','))
-        } else {
-            searchParams.append(type, slug)
-        }
 
-        console.log(searchParams.toString())
+            if (multiple) {
+                const currentValues = (
+                    newFilters[type]?.split(',') || []
+                ).filter(Boolean)
+                const valueIndex = currentValues.indexOf(slug)
+
+                if (valueIndex > -1) {
+                    currentValues.splice(valueIndex, 1)
+                } else {
+                    currentValues.push(slug)
+                }
+
+                if (currentValues.length > 0) {
+                    newFilters[type] = currentValues.join(',')
+                } else {
+                    delete newFilters[type]
+                }
+            } else {
+                newFilters[type] = slug
+            }
+
+            return newFilters
+        })
     }
 
-    console.log(params)
-
     const onFilter = () => {
-        navigate(`?${searchParams.toString()}`, { replace: true })
+        // Chỉ cập nhật URL params khi nhấn nút Lọc
+        const newParams = new URLSearchParams()
+        Object.entries(activeFilters).forEach(([key, value]) => {
+            newParams.set(key, value)
+        })
+        navigate(`?${newParams.toString()}`, { replace: true })
     }
 
     const onClear = () => {
-        searchParams.delete('genres')
-        searchParams.delete('countries')
-        searchParams.delete('languages')
-        searchParams.delete('rated')
-        searchParams.delete('type')
-        searchParams.delete('year')
-
-        navigate(`?${searchParams.toString()}`, { replace: true })
+        setActiveFilters({})
     }
 
     const mapValue = (type, item, multiple) => {
-        const old = params[type]?.split(',') || []
-        const isSelected = old.includes(item?.slug) || type.includes('all-')
+        const typeKey = type.replace('all-', '')
+        const isSelected = type.includes('all-')
+            ? !activeFilters[typeKey]
+            : activeFilters[typeKey]?.split(',').includes(item?.slug)
 
         return (
             <div
