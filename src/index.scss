@@ -5,6 +5,10 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --primary-color: #1e1e1e;
+  --primary-text-color: #ef4444;
+}
 
 @font-face {
   font-family: 'Helvetica Neue';

@@ -2,58 +2,31 @@ import { Card, Flex, Layout, Pagination } from 'antd'
 import { useBrowseSearchContext } from '../../../context/browseSearchContext'
 import { useEffect, useState } from 'react'
 import defaultCard from '../../../assets/img/witcher.jpg'
-import { Link } from 'react-router-dom'
-import { debounce } from 'lodash'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import ListLoading from '../../common/ListLoading'
+import BrowseSearchFilter from './filter'
+import { useBrowseContext } from '../../../context/browseContext'
 
 const BrowseSearchContent = () => {
-    const { dataMovies, loadingMovies, fetchDataMovies, changeFilterRequest } =
-        useBrowseSearchContext()
+    const { movieMetadata } = useBrowseContext()
+    const { dataMovies, loadingMovies } = useBrowseSearchContext()
+    const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
     const [dataSource, setDataSource] = useState([])
-    const [loading, setLoading] = useState(false)
-    const [pagination, setPagination] = useState({
-        current: 1,
-        pageSize: 32,
-        defaultCurrent: 1,
-        total: 0
-    })
 
     useEffect(() => {
         if (dataMovies) {
             setDataSource(dataMovies?.items)
-            setPagination({
-                current: dataMovies?.page,
-                pageSize: dataMovies?.pageSize,
-                total: dataMovies?.total
-            })
         }
     }, [dataMovies])
 
-    const fetchData = debounce((page, size) => {
-        setLoading(true)
-        changeFilterRequest({
-            page: page,
-            pageSize: size
-        })
-
-        fetchDataMovies({
-            request: {
-                page: page,
-                pageSize: size
-            }
-        }).then(() => {
-            setLoading(false)
-        })
-    }, 300)
-
     const onChange = (page, pageSize) => {
-        setPagination({
-            ...pagination,
-            current: page,
-            pageSize: pageSize
-        })
+        searchParams.delete('page')
+        searchParams.delete('pageSize')
+        searchParams.append('page', page)
+        searchParams.append('pageSize', pageSize)
 
-        fetchData(page, pageSize)
+        navigate(`?${searchParams.toString()}`, { replace: true })
     }
 
     const cover = (movie) => {
@@ -84,7 +57,8 @@ const BrowseSearchContent = () => {
 
     return (
         <Layout.Content className={'browse-search-wrapper'}>
-            <ListLoading loading={loadingMovies || loading}>
+            <BrowseSearchFilter filter={movieMetadata} />
+            <ListLoading loading={loadingMovies}>
                 <div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(200px,1fr))] p-6">
                     {dataSource?.map((movie, i) => (
                         <Link key={i} to={`/movie/${i}`} title={movie?.title}>
@@ -104,10 +78,10 @@ const BrowseSearchContent = () => {
             <div className={'flex justify-center my-8'}>
                 <Pagination
                     showQuickJumper
-                    defaultCurrent={pagination?.defaultCurrent}
                     showSizeChanger={false}
-                    total={pagination?.total}
-                    pageSize={pagination?.pageSize}
+                    total={dataMovies?.total}
+                    current={searchParams.get('page') || 1}
+                    pageSize={searchParams.get('pageSize') || 32}
                     onChange={onChange}
                     rootClassName={'p-4 rounded-lg bg-[#313131] text-white'}
                 />

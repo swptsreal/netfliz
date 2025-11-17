@@ -17,7 +17,7 @@ const GenreDropdown = ({ genres }) => {
                                         <Link
                                             to={`search?genres=${genre?.slug}`}
                                         >
-                                            {genre?.title}
+                                            {genre?.description}
                                         </Link>
                                     </Row>
                                 ))}

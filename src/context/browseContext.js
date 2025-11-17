@@ -1,16 +1,10 @@
-import React, {
-    createContext,
-    useContext,
-    useEffect,
-    useMemo,
-    useState
-} from 'react'
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useAuthedContext } from './authedContext'
 import { useAppContext } from './appContext'
 import { useQuery } from '@apollo/client'
 import { GET_MOVIES_BY_GENRES } from '../api/graphql/movie'
 import { getConfigActive } from '../api/common/config'
-import { getMovieGenres } from '../api/common/genres'
+import { getMovieMetadata } from '../api/common/metadata'
 
 const BrowseContext = createContext({})
 export const useBrowseContext = () => useContext(BrowseContext)
@@ -19,7 +13,7 @@ const BrowseContextProvider = ({ children }) => {
     const { authedUser } = useAuthedContext()
     const { isRequesting, changeRequesting } = useAppContext()
     const [configActive, setConfigActive] = useState(null)
-    const [movieGenres, setMovieGenres] = useState([])
+    const [movieMetadata, setMovieMetadata] = useState({})
     const [todayGenres, setTodayGenres] = useState([])
 
     const skipLoadMovies = useMemo(() => {
@@ -45,7 +39,7 @@ const BrowseContextProvider = ({ children }) => {
     useEffect(() => {
         if (authedUser) {
             loadConfigActive()
-            loadMovieGenres()
+            loadMovieMetadata()
         }
     }, [authedUser])
 
@@ -65,20 +59,24 @@ const BrowseContextProvider = ({ children }) => {
         })
     }
 
-    const loadMovieGenres = () => {
-        getMovieGenres().then(({ data }) => {
-            if (data) {
-                setMovieGenres(data)
-            }
+    const loadMovieMetadata = () => {
+        getMovieMetadata().then(({ data }) => {
+            setMovieMetadata(data)
         })
     }
 
     const contextValue = useMemo(() => {
         return {
             movieByGenres: dataMovieByGenres?.getMoviesByGenres,
-            movieGenres
+            movieGenres: movieMetadata?.genres,
+            movieCountries: movieMetadata?.countries,
+            movieLanguages: movieMetadata?.languages,
+            movieRated: movieMetadata?.rated,
+            movieType: movieMetadata?.type,
+            movieYear: movieMetadata?.year,
+            movieMetadata
         }
-    }, [dataMovieByGenres, movieGenres])
+    }, [dataMovieByGenres, movieMetadata])
 
     return (
         !isRequesting &&
