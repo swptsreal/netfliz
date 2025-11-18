@@ -1,7 +1,14 @@
-import React, { createContext, useContext, useMemo, useState } from 'react'
+import React, {
+    createContext,
+    useContext,
+    useEffect,
+    useMemo,
+    useState
+} from 'react'
 import { useQuery } from '@apollo/client'
 import { GET_MOVIES } from '../../api/graphql/movie'
 import { FORM_KEYS } from '../../constants/formKeys'
+import { getMovieMetadata } from '../../api/common/metadata'
 
 const MovieContext = createContext()
 
@@ -27,10 +34,21 @@ const MovieProvider = ({ children }) => {
     const [modalMode, setModalMode] = useState(FORM_KEYS.CREATE)
     const [currentMovie, setCurrentMovie] = useState({})
     const [openEditModal, setOpenEditModal] = useState(false)
+    const [movieMetadata, setMovieMetadata] = useState({})
+
+    useEffect(() => {
+        loadMovieMetadata()
+    }, [])
 
     const changeEditModalState = (value) => {
         setCurrentMovie(value)
         setOpenEditModal(!openEditModal)
+    }
+
+    const loadMovieMetadata = () => {
+        getMovieMetadata().then(({ data }) => {
+            setMovieMetadata(data)
+        })
     }
 
     const contextValue = useMemo(() => {
@@ -43,9 +61,23 @@ const MovieProvider = ({ children }) => {
             currentMovie,
             setCurrentMovie,
             modalMode,
-            setModalMode
+            setModalMode,
+            movieGenres: movieMetadata?.genres,
+            movieCountries: movieMetadata?.countries,
+            movieLanguages: movieMetadata?.languages,
+            movieRated: movieMetadata?.rated,
+            movieType: movieMetadata?.type,
+            movieMetadata
         }
-    }, [data, loading, refetch, openEditModal, currentMovie, modalMode])
+    }, [
+        data,
+        loading,
+        refetch,
+        openEditModal,
+        currentMovie,
+        modalMode,
+        movieMetadata
+    ])
 
     return (
         <MovieContext.Provider value={contextValue}>
