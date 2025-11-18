@@ -73,7 +73,10 @@ root.render(
                         theme={{
                             algorithm: darkTheme
                                 ? theme.darkAlgorithm
-                                : theme.defaultAlgorithm
+                                : theme.defaultAlgorithm,
+                            token: {
+                                colorPrimary: '#ef4444'
+                            }
                         }}
                     >
                         <ApolloProvider client={client}>

@@ -2,22 +2,23 @@ import { Col, Dropdown, Row } from 'antd'
 import React from 'react'
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
+import { CaretDownOutlined } from '@ant-design/icons'
 
-const GenreDropdown = ({ genres }) => {
+const HeaderDropdown = ({ title, metadata }) => {
     const popup = () => {
         return (
             <div className="genre-dropdown-container">
                 <Row gutter={[16, 16]}>
                     {[...Array(3)].map((_, i) => (
                         <Col key={i}>
-                            {genres
+                            {metadata
                                 .slice(i * 10, (i + 1) * 10)
-                                .map((genre, i) => (
+                                .map((data, i) => (
                                     <Row className="item" key={i}>
                                         <Link
-                                            to={`search?genre=${genre?.slug}`}
+                                            to={`search?${data?.value}=${data?.slug}`}
                                         >
-                                            {genre?.title}
+                                            {data?.description}
                                         </Link>
                                     </Row>
                                 ))}
@@ -30,17 +31,20 @@ const GenreDropdown = ({ genres }) => {
 
     return (
         <Dropdown dropdownRender={popup} trigger={['click']}>
-            <span className={'nav-item'}>Thể loại</span>
+            <div className="flex gap-2">
+                <span className={'nav-item'}>{title}</span>
+                <CaretDownOutlined />
+            </div>
         </Dropdown>
     )
 }
 
-GenreDropdown.propTypes = {
+HeaderDropdown.propTypes = {
     genres: PropTypes.array.isRequired
 }
 
-GenreDropdown.defaultProps = {
+HeaderDropdown.defaultProps = {
     genres: []
 }
 
-export default GenreDropdown
+export default HeaderDropdown

@@ -2,61 +2,32 @@ import { Card, Flex, Layout, Pagination } from 'antd'
 import { useBrowseSearchContext } from '../../../context/browseSearchContext'
 import { useEffect, useState } from 'react'
 import defaultCard from '../../../assets/img/witcher.jpg'
-import { Link } from 'react-router-dom'
-import { debounce } from 'lodash'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import ListLoading from '../../common/ListLoading'
+import BrowseSearchFilter from './filter'
+import { useBrowseContext } from '../../../context/browseContext'
 
 const BrowseSearchContent = () => {
-    const { dataMovies, loadingMovies, fetchDataMovies } =
-        useBrowseSearchContext()
+    const { movieMetadata } = useBrowseContext()
+    const { dataMovies, loadingMovies } = useBrowseSearchContext()
+    const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
     const [dataSource, setDataSource] = useState([])
-    const [loading, setLoading] = useState(false)
-    const [pagination, setPagination] = useState({
-        current: 1,
-        pageSize: 32,
-        defaultCurrent: 1,
-        total: 0
-    })
 
     useEffect(() => {
         if (dataMovies) {
             setDataSource(dataMovies?.items)
-            setPagination({
-                current: dataMovies?.page,
-                pageSize: dataMovies?.pageSize,
-                total: dataMovies?.total
-            })
         }
     }, [dataMovies])
 
-    useEffect(() => {
-        if (pagination.current) {
-            fetchData()
-        }
-    }, [pagination.current])
-
-    const fetchData = debounce(() => {
-        setLoading(true)
-        fetchDataMovies({
-            request: {
-                page: pagination.current,
-                pageSize: pagination.pageSize
-            }
-        }).then(() => {
-            setLoading(false)
-        })
-    }, 300)
-
     const onChange = (page, pageSize) => {
-        setPagination({
-            ...pagination,
-            current: page,
-            pageSize: pageSize
-        })
-    }
+        searchParams.delete('page')
+        searchParams.delete('pageSize')
+        searchParams.append('page', page)
+        searchParams.append('pageSize', pageSize)
 
-    console.log('dataSource', dataSource)
-    console.log('pagination', pagination)
+        navigate(`?${searchParams.toString()}`, { replace: true })
+    }
 
     const cover = (movie) => {
         return (
@@ -67,8 +38,15 @@ const BrowseSearchContent = () => {
                     src={movie?.poster || defaultCard}
                     className="w-full h-full object-cover"
                 />
-                <div className="absolute bottom-0 left-1/2 px-2 py-1 bg-[#333] text-white -translate-x-1/2 rounded-t-md">
-                    {movie?.rated}
+                <div className="absolute bottom-0 text-white w-full">
+                    <div className="flex items-center justify-center shadow-lg">
+                        <span className="bg-[#333] px-2 py-0.5 rounded-tl-md">
+                            {movie?.rated}
+                        </span>
+                        <span className="bg-[#329f5e] px-2 py-0.5 rounded-tr-md">
+                            {movie?.imdbRating}
+                        </span>
+                    </div>
                 </div>
             </div>
         )
@@ -86,8 +64,11 @@ const BrowseSearchContent = () => {
 
     return (
         <Layout.Content className={'browse-search-wrapper'}>
-            <ListLoading loading={loadingMovies || loading}>
-                <div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(200px,1fr))] p-6">
+            <div className="mb-12">
+                <BrowseSearchFilter filter={movieMetadata} />
+            </div>
+            <ListLoading loading={loadingMovies}>
+                <div className="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
                     {dataSource?.map((movie, i) => (
                         <Link key={i} to={`/movie/${i}`} title={movie?.title}>
                             <Card
@@ -106,10 +87,10 @@ const BrowseSearchContent = () => {
             <div className={'flex justify-center my-8'}>
                 <Pagination
                     showQuickJumper
-                    defaultCurrent={pagination?.defaultCurrent}
                     showSizeChanger={false}
-                    total={pagination?.total}
-                    pageSize={pagination?.pageSize}
+                    total={dataMovies?.total}
+                    current={searchParams.get('page') || 1}
+                    pageSize={searchParams.get('pageSize') || 32}
                     onChange={onChange}
                     rootClassName={'p-4 rounded-lg bg-[#313131] text-white'}
                 />

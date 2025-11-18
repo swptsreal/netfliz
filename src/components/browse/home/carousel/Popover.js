@@ -5,8 +5,10 @@ import PropTypes from 'prop-types'
 import ButtonIcon from '../../../../custom/button/ButtonIcon'
 import screenful from 'screenfull'
 import { useBrowseControlContext } from '../../../../context/browseControlContext'
+import { useBrowseContext } from '../../../../context/browseContext'
 
 const CarouselPopover = ({ movie }) => {
+    const { movieGenres } = useBrowseContext()
     const {
         setCurrentMovie,
         setOpenModal,
@@ -25,6 +27,14 @@ const CarouselPopover = ({ movie }) => {
         return () => {
             clearTimeout(delayFn)
         }
+    }
+
+    const getGenreTitle = (name) => {
+        const genre = movieGenres?.find(
+            (genre) => genre?.value?.toLowerCase() === name
+        )
+
+        return genre?.description
     }
 
     return (
@@ -48,19 +58,26 @@ const CarouselPopover = ({ movie }) => {
                             borderBottomRightRadius: '6px'
                         }}
                     >
-                        <div className={'text-xl mb-2'}>{movie?.title}</div>
-                        <div
-                            className={'mb-2'}
-                            style={{
-                                display: 'flex',
-                                fontSize: '1rem'
-                            }}
-                        >
-                            <p>Comedy</p>
-                            <p className={'mx-2'}>•</p>
-                            <p>2021</p>
-                            <p className={'mx-2'}>•</p>
-                            <p>HD</p>
+                        <div className="mb-2">
+                            <div className={'text-xl mb-2'}>{movie?.title}</div>
+                            <div
+                                className={'mb-2'}
+                                style={{
+                                    display: 'flex',
+                                    fontSize: '1rem'
+                                }}
+                            >
+                                <p>
+                                    {movie?.genre
+                                        ?.map((genre) => getGenreTitle(genre))
+                                        .join(' • ')}
+                                </p>
+                            </div>
+                            <div className="flex gap-2">
+                                <p>{movie?.rated}</p>
+                                <p>{movie?.year}</p>
+                                <p>{movie?.runtime} min</p>
+                            </div>
                         </div>
                         <Flex justify={'space-between'} key={movie?.id}>
                             <Flex gap={16} align={'center'}>

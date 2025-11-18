@@ -1,6 +1,7 @@
 .browse-search-wrapper {
   background: #141414;
-  
+  padding: 24px;
+
   .card {
 	background: #141414;
 	display: flex;
@@ -8,5 +9,15 @@
 	align-items: center;
 	gap: 1rem;
 	width: 100%;
+  }
+}
+
+.browse-search-filter {
+  .ant-collapse-header {
+	padding: 8px;
+  }
+
+  .ant-collapse-content {
+	border-radius: 8px;
   }
 }
