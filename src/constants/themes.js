@@ -1,4 +1,9 @@
 export const browseTheme = {
+    token: {
+        colorPrimary: '#ef4444',
+        borderRadius: 6,
+        padding: 0
+    },
     components: {
         Button: {
             defaultHoverBg: 'rgba(0, 0, 0, 0.5)',
@@ -16,8 +21,5 @@ export const browseTheme = {
             headerBg: '#181818',
             titleColor: 'white'
         }
-    },
-    token: {
-        padding: 0
     }
 }

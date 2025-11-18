@@ -4,11 +4,11 @@ import { BellOutlined, SearchOutlined } from '@ant-design/icons'
 import { listItems } from '../../../resource/browse/listItems'
 import mainLogo from '../../../assets/icon/logo.png'
 import { Link } from 'react-router-dom'
-import GenreDropdown from './genre'
+import HeaderDropdown from './dropdown'
 import { useBrowseContext } from '../../../context/browseContext'
 
 const BrowseHeader = () => {
-    const { movieGenres } = useBrowseContext()
+    const { movieGenres, movieCountries } = useBrowseContext()
     const items = [...listItems]
 
     return (
@@ -22,7 +22,7 @@ const BrowseHeader = () => {
         >
             <div className={'w-full h-16 flex items-center'}>
                 <div className={'w-[120px] h-full mr-6'}>
-                    <Link to={'/'}>
+                    <Link to={'/browse'}>
                         <img
                             src={mainLogo}
                             alt={'Netflix logo'}
@@ -32,11 +32,23 @@ const BrowseHeader = () => {
                 </div>
                 <div className={'flex flex-1 justify-between'}>
                     <div className={'flex items-center gap-5 ml-4 text-white'}>
-                        <span className={'nav-item'}>Home</span>
-                        <GenreDropdown genres={movieGenres} />
-                        <span className={'nav-item'}>Movies</span>
-                        <span className={'nav-item'}>New & Popular</span>
-                        <span className={'nav-item'}>My List</span>
+                        <Link to="/browse">
+                            <span className={'nav-item'}>Home</span>
+                        </Link>
+                        <Link to="/browse/search?type=movie">
+                            <span className={'nav-item'}>Phim lẻ</span>
+                        </Link>
+                        <Link to="/browse/search?type=series">
+                            <span className={'nav-item'}>Phim bộ</span>
+                        </Link>
+                        <HeaderDropdown
+                            title={'Thể loại'}
+                            metadata={movieGenres}
+                        />
+                        <HeaderDropdown
+                            title={'Quốc gia'}
+                            metadata={movieCountries}
+                        />
                         <span className={'nav-item'}>Browse By Languages</span>
                     </div>
                     <div className={'flex items-center gap-5 mr-4 text-white'}>

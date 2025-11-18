@@ -33,10 +33,10 @@ const BrowseContent = () => {
 
     const getGenreTitle = (name) => {
         const genre = movieGenres?.find(
-            (genre) => genre?.name?.toLowerCase() === name
+            (genre) => genre?.value?.toLowerCase() === name
         )
 
-        return genre?.title
+        return genre?.description
     }
 
     return (

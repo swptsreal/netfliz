@@ -38,8 +38,15 @@ const BrowseSearchContent = () => {
                     src={movie?.poster || defaultCard}
                     className="w-full h-full object-cover"
                 />
-                <div className="absolute bottom-0 left-1/2 px-2 py-1 bg-[#333] text-white -translate-x-1/2 rounded-t-md">
-                    {movie?.rated}
+                <div className="absolute bottom-0 text-white w-full">
+                    <div className="flex items-center justify-center shadow-lg">
+                        <span className="bg-[#333] px-2 py-0.5 rounded-tl-md">
+                            {movie?.rated}
+                        </span>
+                        <span className="bg-[#329f5e] px-2 py-0.5 rounded-tr-md">
+                            {movie?.imdbRating}
+                        </span>
+                    </div>
                 </div>
             </div>
         )
@@ -57,9 +64,11 @@ const BrowseSearchContent = () => {
 
     return (
         <Layout.Content className={'browse-search-wrapper'}>
-            <BrowseSearchFilter filter={movieMetadata} />
+            <div className="mb-12">
+                <BrowseSearchFilter filter={movieMetadata} />
+            </div>
             <ListLoading loading={loadingMovies}>
-                <div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(200px,1fr))] p-6">
+                <div className="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
                     {dataSource?.map((movie, i) => (
                         <Link key={i} to={`/movie/${i}`} title={movie?.title}>
                             <Card
