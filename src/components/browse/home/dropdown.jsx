@@ -4,7 +4,7 @@ import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import { CaretDownOutlined } from '@ant-design/icons'
 
-const HeaderDropdown = ({ title, metadata }) => {
+const HeaderDropdown = ({ title, type, metadata }) => {
     const popup = () => {
         return (
             <div className="genre-dropdown-container">
@@ -16,7 +16,7 @@ const HeaderDropdown = ({ title, metadata }) => {
                                 .map((data, i) => (
                                     <Row className="item" key={i}>
                                         <Link
-                                            to={`search?${data?.value}=${data?.slug}`}
+                                            to={`search?${type}=${data?.slug}`}
                                         >
                                             {data?.description}
                                         </Link>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Button, Col, DatePicker, Flex, Form, Input, message, Modal, Row, Select, Tooltip } from 'antd'
+import { Button, Col, DatePicker, Flex, Form, Input, message, Modal, Row, Tooltip } from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import dayjs from 'dayjs'
 import { CREATE_MOVIE, UPDATE_MOVIE } from '../../../../api/graphql/movie'
@@ -8,6 +8,10 @@ import { GenreSelect } from '../components/GenreSelect'
 import _ from 'lodash'
 import { FORM_KEYS } from '../../../../constants/formKeys'
 import UploadImages from '../../../common/UploadImages'
+import { RatedSelect } from '../components/RatedSelect'
+import { LanguageSelect } from '../components/LanguageSelect'
+import { TypeSelect } from '../components/TypeSelect'
+import { ClearOutlined } from '@ant-design/icons'
 
 const UpdateMovieModal = () => {
     const {
@@ -84,6 +88,10 @@ const UpdateMovieModal = () => {
         delayFn(values)
     }
 
+    const onClear = () => {
+        form.resetFields()
+    }
+
     useEffect(() => {
         if (!currentMovie) return
 
@@ -119,187 +127,139 @@ const UpdateMovieModal = () => {
                     </Col>
                     <Col span={6}>
                         <Form.Item
-                            label="Title"
+                            label="Tiêu đề"
                             name="title"
-                            rules={[
-                                { required: true, message: 'Title is required' }
-                            ]}
+                            rules={[{ required: true }]}
                         >
                             <Input
-                                placeholder="Title"
+                                placeholder="Tiêu đề"
                                 value={currentMovie?.title}
                             />
                         </Form.Item>
 
                         <GenreSelect value={currentMovie?.genre} />
 
+                        <RatedSelect value={currentMovie?.rated} />
                         <Form.Item
-                            label="Rated"
-                            name="rated"
-                            rules={[
-                                {
-                                    required: true,
-                                    message: 'Rated is required'
-                                }
-                            ]}
-                        >
-                            <Select
-                                placeholder="Rated"
-                                value={currentMovie?.rated}
-                            >
-                                <Select.Option value="G">G</Select.Option>
-                                <Select.Option value="PG">PG</Select.Option>
-                                <Select.Option value="PG-13">
-                                    PG-13
-                                </Select.Option>
-                                <Select.Option value="R">R</Select.Option>
-                                <Select.Option value="NC-17">
-                                    NC-17
-                                </Select.Option>
-                            </Select>
-                        </Form.Item>
-                        <Form.Item
-                            label="Released"
+                            label="Ngày phát hành"
                             name="released"
                             rules={[
                                 {
-                                    required: true,
-                                    message: 'Released is required'
+                                    required: true
                                 }
                             ]}
                             valuePropName={'date'}
                         >
                             <DatePicker
-                                placeholder="Released"
+                                placeholder="Ngày phát hành"
                                 value={released}
                                 onChange={(date) => setReleased(date)}
                                 format={'YYYY-MM-DD'}
                             />
                         </Form.Item>
+                        <LanguageSelect value={currentMovie?.languages} />
                         <Form.Item
-                            label="Languages"
-                            name="languages"
-                            rules={[
-                                {
-                                    required: true,
-                                    message: 'Language is required'
-                                }
-                            ]}
-                        >
-                            <Input
-                                placeholder="Language"
-                                value={currentMovie?.language}
-                            />
-                        </Form.Item>
-                        <Form.Item
-                            label="Plot"
+                            label="Mô tả ngắn"
                             name="plot"
                             rules={[
                                 {
-                                    required: true,
-                                    message: 'Plot is required'
+                                    required: true
                                 }
                             ]}
                         >
                             <Input.TextArea
-                                placeholder="Plot"
+                                placeholder="Mô tả ngắn"
                                 value={currentMovie?.plot}
                             />
                         </Form.Item>
                     </Col>
                     <Col span={6}>
                         <Form.Item
-                            label="Runtime"
+                            label="Thời lượng"
                             name="runtime"
                             rules={[
                                 {
-                                    required: true,
-                                    message: 'Runtime is required'
+                                    required: true
                                 }
                             ]}
                         >
                             <Input
-                                placeholder="Runtime"
+                                placeholder="Thời lượng"
                                 value={currentMovie?.runtime}
                                 suffix={
-                                    <Tooltip title="Length of movie (minutes)">
-                                        <span>min</span>
+                                    <Tooltip title="Thời lượng phim (phút)">
+                                        <span>phút</span>
                                     </Tooltip>
                                 }
                             />
                         </Form.Item>
                         <Form.Item
-                            label="Director"
+                            label="Đạo diễn"
                             name="director"
                             rules={[
                                 {
-                                    required: true,
-                                    message: 'Director is required'
+                                    required: true
                                 }
                             ]}
                         >
                             <Input
-                                placeholder="Director"
+                                placeholder="Đạo diễn"
                                 value={currentMovie?.director}
                             />
                         </Form.Item>
                         <Form.Item
-                            label="Writer"
+                            label="Biên kịch"
                             name="writer"
                             rules={[
                                 {
-                                    required: true,
-                                    message: 'Writer is required'
+                                    required: true
                                 }
                             ]}
                         >
                             <Input
-                                placeholder="Writer"
+                                placeholder="Biên kịch"
                                 value={currentMovie?.writer}
                             />
                         </Form.Item>
                         <Form.Item
-                            label="Actors"
+                            label="Diễn viên"
                             name="actors"
                             rules={[
                                 {
-                                    required: true,
-                                    message: 'Actors is required'
+                                    required: true
                                 }
                             ]}
                         >
                             <Input
-                                placeholder="Actors"
+                                placeholder="Diễn viên"
                                 value={currentMovie?.actors}
                             />
                         </Form.Item>
                         <Form.Item
-                            label="Country"
+                            label="Quốc gia"
                             name="country"
                             rules={[
                                 {
-                                    required: true,
-                                    message: 'Production is required'
+                                    required: true
                                 }
                             ]}
                         >
                             <Input
-                                placeholder="Country"
+                                placeholder="Quốc gia"
                                 value={currentMovie?.country}
                             />
                         </Form.Item>
                         <Form.Item
-                            label="Awards"
+                            label="Giải thưởng"
                             name="awards"
                             rules={[
                                 {
-                                    required: true,
-                                    message: 'Awards is required'
+                                    required: true
                                 }
                             ]}
                         >
                             <Input
-                                placeholder="Awards"
+                                placeholder="Giải thưởng"
                                 value={currentMovie?.awards}
                             />
                         </Form.Item>
@@ -338,21 +298,7 @@ const UpdateMovieModal = () => {
                                 }
                             />
                         </Form.Item>
-                        <Form.Item
-                            label="Type"
-                            name="type"
-                            rules={[
-                                {
-                                    required: true,
-                                    message: 'Type is required'
-                                }
-                            ]}
-                        >
-                            <Input
-                                placeholder="Type"
-                                value={currentMovie?.type}
-                            />
-                        </Form.Item>
+                        <TypeSelect value={currentMovie?.type} />
                         <Form.Item
                             label="Trailer"
                             name="trailer"
@@ -370,7 +316,14 @@ const UpdateMovieModal = () => {
                         </Form.Item>
                     </Col>
                 </Row>
-                <Flex justify={'end'}>
+                <Flex justify={'space-between'}>
+                    <Button
+                        type="default"
+                        onClick={onClear}
+                        icon={<ClearOutlined />}
+                    >
+                        Xoá
+                    </Button>
                     <Button
                         type="primary"
                         htmlType="submit"

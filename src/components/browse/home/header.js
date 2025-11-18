@@ -43,10 +43,12 @@ const BrowseHeader = () => {
                         </Link>
                         <HeaderDropdown
                             title={'Thể loại'}
+                            type={'genres'}
                             metadata={movieGenres}
                         />
                         <HeaderDropdown
                             title={'Quốc gia'}
+                            type={'countries'}
                             metadata={movieCountries}
                         />
                         <span className={'nav-item'}>Browse By Languages</span>
