@@ -1,14 +1,9 @@
-import React, {
-    createContext,
-    useContext,
-    useEffect,
-    useMemo,
-    useState
-} from 'react'
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@apollo/client'
-import { GET_MOVIES } from '../../api/graphql/movie'
+import { GET_MOVIES_BY_FILTER } from '../../api/graphql/movie'
 import { FORM_KEYS } from '../../constants/formKeys'
 import { getMovieMetadata } from '../../api/common/metadata'
+import { useSearchParams } from 'react-router-dom'
 
 const MovieContext = createContext()
 
@@ -23,12 +18,21 @@ export const useMovieContext = () => {
 }
 
 const MovieProvider = ({ children }) => {
-    const { data, loading, error, refetch } = useQuery(GET_MOVIES, {
+    const [searchParams] = useSearchParams()
+    const { data, loading, refetch } = useQuery(GET_MOVIES_BY_FILTER, {
         variables: {
-            page: 1,
-            pageSize: 10,
-            filter: null,
-            sort: null
+            request: {
+                genres: searchParams.get('genres')?.split(',') || [],
+                countries: searchParams.get('countries')?.split(',') || [],
+                languages: searchParams.get('languages')?.split(',') || [],
+                year: searchParams.get('year') ?? null,
+                rating: searchParams.get('rating') ?? null,
+                rated: searchParams.get('rated') ?? null,
+                type: searchParams.get('type') ?? null,
+                title: searchParams.get('title') ?? null,
+                page: searchParams.get('page') || 1,
+                pageSize: searchParams.get('pageSize') || 20
+            }
         }
     })
     const [modalMode, setModalMode] = useState(FORM_KEYS.CREATE)
@@ -53,7 +57,7 @@ const MovieProvider = ({ children }) => {
 
     const contextValue = useMemo(() => {
         return {
-            movies: data?.getAllMovie,
+            movies: data?.getMoviesByFilter,
             loadingMovie: loading,
             refetchMovies: refetch,
             openEditModal,

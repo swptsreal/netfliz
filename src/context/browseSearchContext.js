@@ -19,10 +19,10 @@ const BrowseSearchContextProvider = ({ children }) => {
                 genres: searchParams.get('genres')?.split(',') || [],
                 countries: searchParams.get('countries')?.split(',') || [],
                 languages: searchParams.get('languages')?.split(',') || [],
-                year: searchParams.get('year'),
-                rating: searchParams.get('rating'),
-                rated: searchParams.get('rated'),
-                type: searchParams.get('type'),
+                year: searchParams.get('year') ?? null,
+                rating: searchParams.get('rating') ?? null,
+                rated: searchParams.get('rated') ?? null,
+                type: searchParams.get('type') ?? null,
                 page: searchParams.get('page') || 1,
                 pageSize: searchParams.get('pageSize') || 32
             }

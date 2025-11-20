@@ -3,74 +3,55 @@ import { Table } from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import { movieMapper } from './mapper'
 import { movieColumns } from './columns'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 const MovieTable = () => {
-    const {
-        movies,
-        loadingMovie,
-        changeEditModalState,
-        setModalMode,
-        refetchMovies
-    } = useMovieContext()
-    const [data, setData] = useState([])
-    const [loading, setLoading] = useState(false)
-    const [tableParams, setTableParams] = useState({
-        pagination: {
-            current: 1,
-            pageSize: 10,
-            total: 0
-        }
-    })
-
-    const fetchData = () => {
-        setLoading(true)
-        const delayFr = setTimeout(() => {
-            refetchMovies({
-                page: tableParams.pagination?.current,
-                pageSize: tableParams.pagination.pageSize
-            })
-            setLoading(false)
-        }, 500)
-
-        return () => clearTimeout(delayFr)
-    }
-
-    useEffect(() => {
-        fetchData()
-    }, [tableParams.pagination?.current, tableParams.pagination?.pageSize])
+    const { movies, loadingMovie, changeEditModalState, setModalMode } =
+        useMovieContext()
+    const [searchParams] = useSearchParams()
+    const navigate = useNavigate()
+    const [dataSource, setDataSource] = useState([])
 
     useEffect(() => {
         if (movies) {
-            setTableParams({
-                pagination: {
-                    current: movies?.page,
-                    pageSize: movies?.pageSize,
-                    total: movies?.total
-                }
-            })
-            setData(
+            setDataSource(
                 movieMapper(movies?.items, changeEditModalState, setModalMode)
             )
         }
     }, [movies])
 
     const handleTableChange = (pagination, filters, sorter) => {
-        setTableParams({
-            pagination,
-            filters,
-            ...sorter
-        })
+        if (filters?.title || filters?.title === '') {
+            searchParams.set('title', filters?.title)
+        }
+
+        searchParams.delete('page')
+        searchParams.delete('pageSize')
+
+        searchParams.append('page', pagination.current)
+        searchParams.append('pageSize', pagination.pageSize)
+
+        navigate(`?${searchParams.toString()}`, { replace: true })
     }
 
     return (
         <Table
             columns={movieColumns()}
-            dataSource={data}
-            pagination={tableParams.pagination}
-            loading={loadingMovie || loading}
+            dataSource={dataSource}
+            total={movies?.total}
+            pagination={{
+                current: searchParams.get('page') || 1,
+                pageSize: searchParams.get('pageSize') || 20,
+                total: movies?.total,
+                showSizeChanger: false,
+                showQuickJumper: true,
+                showTotal: (total, range) =>
+                    `${range[0]}-${range[1]} of ${total} items`
+            }}
             onChange={handleTableChange}
+            loading={loadingMovie}
             scroll={{
-                y: 600
+                y: 'calc(100vh - 240px)'
             }}
         />
     )

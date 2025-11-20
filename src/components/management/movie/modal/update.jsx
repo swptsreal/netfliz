@@ -5,13 +5,14 @@ import dayjs from 'dayjs'
 import { CREATE_MOVIE, UPDATE_MOVIE } from '../../../../api/graphql/movie'
 import { useMutation } from '@apollo/client'
 import { GenreSelect } from '../components/GenreSelect'
-import _ from 'lodash'
+import { debounce } from 'lodash'
 import { FORM_KEYS } from '../../../../constants/formKeys'
 import UploadImages from '../../../common/UploadImages'
 import { RatedSelect } from '../components/RatedSelect'
 import { LanguageSelect } from '../components/LanguageSelect'
 import { TypeSelect } from '../components/TypeSelect'
 import { ClearOutlined } from '@ant-design/icons'
+import { IMAGE_TYPE } from '../../../../constants/imageType'
 
 const UpdateMovieModal = () => {
     const {
@@ -34,29 +35,15 @@ const UpdateMovieModal = () => {
     const [updateMove, { loading: updateLoading, error }] =
         useMutation(UPDATE_MOVIE)
 
-    const delayFn = _.debounce((values) => {
+    const delayUpdate = debounce((values) => {
         const movieUpdate = {
-            title: values?.title,
-            genre: values?.genre,
-            rated: values?.rated,
+            ...values,
+            response: true,
             year: Number(dayjs(released).format('YYYY')),
             released: dayjs(released).format('YYYY-MM-DD'),
-            runtime: values?.runtime,
-            director: values?.director,
-            writer: values?.writer,
-            actors: values?.actors,
-            plot: values?.plot,
-            languages: values?.languages,
-            country: values?.country,
-            awards: values?.awards,
             nfFileId: Number(values?.nfFileId || currentMovie?.nfFileId),
             metaScore: Number(values?.metaScore),
-            imdbRating: values?.imdbRating,
-            imdbVotes: Number(values?.imdbVotes),
-            type: values?.type,
-            trailer: values?.trailer,
-            response: true,
-            images: currentMovie?.images
+            imdbVotes: Number(values?.imdbVotes)
         }
 
         if (modalMode === FORM_KEYS.UPDATE) {
@@ -85,7 +72,18 @@ const UpdateMovieModal = () => {
 
     const onFinish = (values) => {
         if (!values) return
-        delayFn(values)
+
+        // merge images + gallery
+        const images = [...values?.posters, ...values?.gallery]
+
+        // remove poster and gallery
+        delete values['posters']
+        delete values['gallery']
+
+        delayUpdate({
+            ...values,
+            images
+        })
     }
 
     const onClear = () => {
@@ -94,9 +92,21 @@ const UpdateMovieModal = () => {
 
     useEffect(() => {
         if (!currentMovie) return
-
         setReleased(dayjs(currentMovie?.released))
-        form.setFieldsValue(currentMovie)
+
+        // map image to form
+        const posters = currentMovie?.images?.filter(
+            (image) => image?.type !== IMAGE_TYPE.GALLERY
+        )
+        const gallery = currentMovie?.images?.filter(
+            (image) => image?.type === IMAGE_TYPE.GALLERY
+        )
+
+        form.setFieldsValue({
+            ...currentMovie,
+            posters,
+            gallery
+        })
     }, [currentMovie])
 
     return (
@@ -120,8 +130,18 @@ const UpdateMovieModal = () => {
                     <Col span={6}>
                         <Flex vertical>
                             <UploadImages
-                                images={currentMovie?.poster}
                                 form={form}
+                                title={'Poster'}
+                                type={IMAGE_TYPE.POSTER}
+                                maxCount={1}
+                            />
+                        </Flex>
+                        <Flex vertical>
+                            <UploadImages
+                                form={form}
+                                title={'Gallery'}
+                                type={IMAGE_TYPE.GALLERY}
+                                maxCount={5}
                             />
                         </Flex>
                     </Col>

@@ -1,33 +1,62 @@
-import React, { useEffect, useState } from 'react'
-import { Flex, Form, Image, message, Spin, Typography, Upload } from 'antd'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Form, Image, message, Typography, Upload } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import ImgCrop from 'antd-img-crop'
 import PropTypes from 'prop-types'
 import { getBase64 } from '../../utils'
-import { uploadFile } from '../../api/uploadFile/api'
+import { isArray } from 'lodash'
+import { IMAGE_TYPE } from '../../constants/imageType'
+import { uploadGallery, uploadPoster } from '../../api/uploadFile/api'
 
 const { Text } = Typography
 
-const UploadImages = ({ images, form, required }) => {
+const UploadImages = ({ form, title, type, maxCount }) => {
     const [previewOpen, setPreviewOpen] = useState(false)
     const [previewImage, setPreviewImage] = useState('')
     const [fileList, setFileList] = useState([])
-    const [uploading, setUploading] = useState(false)
+
+    const formName = useMemo(() => {
+        return type === IMAGE_TYPE.GALLERY ? 'gallery' : 'posters'
+    }, [type])
+
+    const images = useMemo(() => {
+        return form.getFieldValue(formName) || []
+    }, [form.getFieldValue(formName)])
+
+    const ratio = useMemo(() => {
+        return type === IMAGE_TYPE?.POSTER ? 2 / 3 : 16 / 9
+    }, [type])
 
     useEffect(() => {
-        if (images) {
+        if (isArray(images) && images?.length > 0) {
+            setFileListData()
+        }
+    }, [images])
+
+    const setFileListData = () => {
+        if (type !== IMAGE_TYPE.GALLERY) {
+            const poster = images?.find((item) => item.type === type)
             setFileList([
                 {
                     uid: '-1',
-                    name: 'Image',
+                    name: 'Poster',
                     status: 'done',
-                    url: images
+                    url: poster?.url
                 }
             ])
         } else {
-            setFileList([])
+            setFileList(
+                images?.map((image) => {
+                    return {
+                        uid: image?.id,
+                        name: 'Gallery',
+                        status: 'done',
+                        url: image?.url
+                    }
+                })
+            )
         }
-    }, [images])
+    }
 
     const handlePreview = async (file) => {
         if (!file.url && !file.preview) {
@@ -40,13 +69,106 @@ const UploadImages = ({ images, form, required }) => {
     const handleChange = ({ fileList: newFileList }) => {
         setFileList(
             newFileList?.map((file) => {
-                return {
-                    ...file,
-                    status: 'done'
+                if (file.response) {
+                    file.url = file.response.url
                 }
+                return file
             })
         )
     }
+
+    const handleUpload = async (file) => {
+        if (!file?.file) return
+
+        const formData = new FormData()
+        formData.append('file', file?.file)
+
+        // for gallery
+        if (type === IMAGE_TYPE.GALLERY) {
+            handleUploadGallery(formData)
+        } else {
+            // Upload + auto resize for poster/backdrop/landscape/thumbnail
+            await handleUploadPoster(formData)
+        }
+    }
+
+    const handleUploadGallery = (formData) => {
+        uploadGallery(formData)
+            .then(({ success, data }) => {
+                if (success) {
+                    setGallery(data)
+                }
+            })
+            .catch((err) => {
+                console.log('err', err)
+                message.error(err?.response?.data?.message)
+            })
+    }
+
+    const handleUploadPoster = async (formData) => {
+        await uploadPoster(formData)
+            .then(({ success, data }) => {
+                if (success) {
+                    setImages(data)
+                }
+            })
+            .catch((err) => {
+                console.log('err', err)
+                message.error(err?.response?.data?.message)
+            })
+    }
+
+    const setGallery = (data) => {
+        if (!data) return
+
+        form.setFieldValue(formName, [
+            ...images,
+            {
+                id: data?.id,
+                type: IMAGE_TYPE.GALLERY,
+                url: data?.fileDownloadUri
+            }
+        ])
+
+        setFileListData()
+    }
+
+    const setImages = (data) => {
+        if (!data || !isArray(data)) return
+
+        const images = data.map((item) => {
+            let type
+
+            switch (item?.fileCategory) {
+                case '320':
+                    type = IMAGE_TYPE.THUMBNAIL
+                    break
+                case '640':
+                    type = IMAGE_TYPE.POSTER
+                    break
+                case '1024':
+                    type = IMAGE_TYPE.LANDSCAPE
+                    break
+                case 'original':
+                    type = IMAGE_TYPE.BACKDROP
+                    break
+                default:
+                    type = IMAGE_TYPE.POSTER
+            }
+
+            return {
+                id: item?.id,
+                type: type,
+                url: item?.fileDownloadUri
+            }
+        })
+
+        // set images to form
+        form.setFieldValue(formName, images)
+        setFileListData()
+    }
+
+    console.log(formName, images)
 
     const uploadButton = (
         <button
@@ -67,55 +189,23 @@ const UploadImages = ({ images, form, required }) => {
         </button>
     )
 
-    const handleUpload = async (file) => {
-        const formData = new FormData()
-        formData.append('file', file?.file)
-        formData.append('objectId', 0)
-
-        setUploading(true)
-
-        await uploadFile(formData)
-            .then((res) => {
-                console.log('res', res)
-                if (file && form && res?.id) {
-                    form.setFieldValue('nfFileId', res?.id)
-                }
-            })
-            .catch((err) => {
-                console.log('err', err)
-                message.error('Upload failed: ' + err.detail)
-            })
-            .finally(() => setUploading(false))
-    }
-
     return (
-        <div className={'h-[300px]'}>
-            <Form.Item
-                name="nfFileId"
-                rules={[
-                    {
-                        required: required,
-                        message: 'Please upload a thumbnail!'
-                    }
-                ]}
-            >
-                <Flex align="center" justify={'center'} vertical>
-                    <ImgCrop rotationSlider>
-                        <Spin spinning={uploading}>
-                            <Upload
-                                customRequest={(file) => handleUpload(file)}
-                                listType="picture-card"
-                                fileList={fileList}
-                                onPreview={handlePreview}
-                                onChange={handleChange}
-                                className={'ms-upload-song-image'}
-                            >
-                                {fileList.length >= 1 ? null : uploadButton}
-                            </Upload>
-                        </Spin>
-                    </ImgCrop>
-                    <Text type="secondary">Upload a thumbnail</Text>
-                </Flex>
+        <div>
+            <Form.Item name={formName}>
+                {/*<Spin spinning={uploading}>*/}
+                <ImgCrop rotationSlider quality={1} aspect={ratio}>
+                    <Upload
+                        customRequest={(file) => handleUpload(file)}
+                        listType="picture-card"
+                        fileList={fileList}
+                        onPreview={handlePreview}
+                        onChange={handleChange}
+                    >
+                        {fileList.length >= maxCount ? null : uploadButton}
+                    </Upload>
+                </ImgCrop>
+                {/*</Spin>*/}
+                <Text type="secondary">{title}</Text>
             </Form.Item>
             {previewImage && (
                 <Image
@@ -136,13 +226,14 @@ const UploadImages = ({ images, form, required }) => {
 }
 
 UploadImages.propTypes = {
-    images: PropTypes.string,
-    form: PropTypes.object,
-    required: PropTypes.bool
+    form: PropTypes.object.isRequired,
+    type: PropTypes.number.isRequired,
+    maxCount: PropTypes.number
 }
 
 UploadImages.defaultProps = {
-    required: false
+    maxCount: 1,
+    type: IMAGE_TYPE.POSTER
 }
 
 export default UploadImages
