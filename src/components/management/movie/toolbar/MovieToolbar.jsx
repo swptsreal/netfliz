@@ -1,11 +1,12 @@
 import React from 'react'
 import { Button, Flex, Typography } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import { FORM_KEYS } from '../../../../constants/formKeys'
 
 const MovieToolbar = () => {
-    const { setModalMode, changeEditModalState } = useMovieContext()
+    const { setModalMode, changeEditModalState, refetchMovies } =
+        useMovieContext()
 
     const onAddClick = () => {
         setModalMode(FORM_KEYS.CREATE)
@@ -17,6 +18,10 @@ const MovieToolbar = () => {
         changeEditModalState({})
     }
 
+    const onReload = () => {
+        refetchMovies()
+    }
+
     return (
         <Flex
             justify={'space-between'}
@@ -25,6 +30,7 @@ const MovieToolbar = () => {
         >
             <Typography.Text>Movie table</Typography.Text>
             <Flex justify={'space-between'} gap={8}>
+                <Button icon={<ReloadOutlined />} onClick={onReload} />
                 <Button icon={<PlusOutlined />} onClick={onAddClick} />
                 <Button onClick={onJsonClick}>JSON</Button>
             </Flex>

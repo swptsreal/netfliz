@@ -1,13 +1,11 @@
 import { Netfliz_file } from '../../custom/axios/file'
 
-export async function uploadFile(formData) {
-    const response = await Netfliz_file.post('/upload', formData)
-        .then((res) => {
-            return res.data
-        })
-        .catch((err) => {
-            console.error(err)
-        })
+export async function uploadPoster(formData) {
+    const response = await Netfliz_file.post('/upload-poster', formData)
+    return response?.data || {}
+}
 
+export async function uploadGallery(formData) {
+    const response = await Netfliz_file.post('/upload-gallery', formData)
     return response?.data || {}
 }

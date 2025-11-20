@@ -40,7 +40,11 @@ export const GET_MOVIES = gql`
                 imdbVotes
                 type
                 response
-                images
+                images {
+                    id
+                    type
+                    url
+                }
             }
         }
     }
@@ -106,7 +110,11 @@ export const GET_MOVIES_BY_GENRES = gql`
                 imdbVotes
                 type
                 response
-                images
+                images {
+                    id
+                    type
+                    url
+                }
                 categories
             }
         }
@@ -143,7 +151,11 @@ export const GET_MOVIES_BY_FILTER = gql`
                 imdbVotes
                 type
                 response
-                images
+                images {
+                    id
+                    type
+                    url
+                }
                 categories
             }
         }
@@ -174,7 +186,11 @@ export const CREATE_MOVIE = gql`
             imdbVotes
             type
             response
-            images
+            images {
+                id
+                type
+                url
+            }
             categories
         }
     }

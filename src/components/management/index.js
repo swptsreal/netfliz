@@ -6,7 +6,7 @@ import {
     TeamOutlined,
     UserOutlined
 } from '@ant-design/icons'
-import { Breadcrumb, Layout, Menu, theme } from 'antd'
+import { Layout, Menu, theme } from 'antd'
 import MovieManagement from './movie'
 import Home from './home'
 import UserManagement from './user'
@@ -95,25 +95,26 @@ const AdminHome = () => {
                 />
             </Sider>
             <Layout>
-                <Header
-                    style={{
-                        padding: 0,
-                        background: colorBgContainer
-                    }}
-                />
+                {/*<Header*/}
+                {/*    style={{*/}
+                {/*        padding: 0,*/}
+                {/*        background: colorBgContainer*/}
+                {/*    }}*/}
+                {/*/>*/}
                 <Content
                     style={{
-                        margin: '0 16px'
+                        margin: '0 16px',
+                        height: '100vh'
                     }}
                 >
-                    <Breadcrumb
-                        style={{
-                            margin: '16px 0'
-                        }}
-                    >
-                        <Breadcrumb.Item>User</Breadcrumb.Item>
-                        <Breadcrumb.Item>Bill</Breadcrumb.Item>
-                    </Breadcrumb>
+                    {/*<Breadcrumb*/}
+                    {/*    style={{*/}
+                    {/*        margin: '16px 0'*/}
+                    {/*    }}*/}
+                    {/*>*/}
+                    {/*    <Breadcrumb.Item>User</Breadcrumb.Item>*/}
+                    {/*    <Breadcrumb.Item>Bill</Breadcrumb.Item>*/}
+                    {/*</Breadcrumb>*/}
                     <div
                         style={{
                             padding: 24,
@@ -125,13 +126,13 @@ const AdminHome = () => {
                         {renderContent(selectedKeys[0])}
                     </div>
                 </Content>
-                <Footer
-                    style={{
-                        textAlign: 'center'
-                    }}
-                >
-                    Ant Design ©{new Date().getFullYear()} Created by Ant UED
-                </Footer>
+                {/*<Footer*/}
+                {/*    style={{*/}
+                {/*        textAlign: 'center'*/}
+                {/*    }}*/}
+                {/*>*/}
+                {/*    Ant Design ©{new Date().getFullYear()} Created by Ant UED*/}
+                {/*</Footer>*/}
             </Layout>
         </Layout>
     )

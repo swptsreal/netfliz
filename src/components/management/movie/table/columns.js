@@ -1,5 +1,6 @@
 import React from 'react'
 import { CommonColumns } from '../../components/columns'
+import { Image } from 'antd'
 
 export const movieColumns = () => {
     const columns = [
@@ -7,20 +8,21 @@ export const movieColumns = () => {
             title: 'Poster',
             dataIndex: 'poster',
             key: 'poster',
-            width: '10%',
+            width: '15%',
             render: (text, record) => (
-                <img
+                <Image
                     src={text}
                     alt={record?.title}
                     style={{
-                        width: '150px',
-                        height: '100px'
+                        width: '100%',
+                        minHeight: 100,
+                        maxHeight: 200
                     }}
                 />
             )
         },
         {
-            title: 'Name',
+            title: 'Title',
             dataIndex: 'title',
             key: 'title',
             width: '10%',
@@ -37,10 +39,7 @@ export const movieColumns = () => {
             title: 'Plot',
             dataIndex: 'plot',
             key: 'plot',
-            width: '40%',
-            searchable: true,
-            sorter: (a, b) => a.plot.length - b.plot.length,
-            sortDirections: ['descend', 'ascend']
+            width: '35%'
         },
         {
             title: 'Rated',

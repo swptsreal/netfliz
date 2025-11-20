@@ -2,8 +2,12 @@ import React, { useRef, useState } from 'react'
 import { Button, Input, Space } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import Highlighter from 'react-highlight-words'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 export function CommonColumns(columns = []) {
+    const [searchParams] = useSearchParams()
+    const navigate = useNavigate()
+
     const [searchText, setSearchText] = useState('')
     const [searchedColumn, setSearchedColumn] = useState('')
     const searchInput = useRef(null)
@@ -12,10 +16,18 @@ export function CommonColumns(columns = []) {
         confirm()
         setSearchText(selectedKeys[0])
         setSearchedColumn(dataIndex)
+
+        searchParams.set(dataIndex, selectedKeys[0] ?? '')
+        searchParams.set('page', '1')
+        navigate(`?${searchParams.toString()}`, { replace: true })
     }
-    const handleReset = (clearFilters) => {
+    const handleReset = (clearFilters, dataIndex) => {
         clearFilters()
         setSearchText('')
+
+        searchParams.delete(dataIndex)
+        searchParams.set('page', '1')
+        navigate(`?${searchParams.toString()}`, { replace: true })
     }
     const getColumnSearchProps = (dataIndex) => ({
         filterDropdown: ({
@@ -62,7 +74,7 @@ export function CommonColumns(columns = []) {
                     </Button>
                     <Button
                         onClick={() =>
-                            clearFilters && handleReset(clearFilters)
+                            clearFilters && handleReset(clearFilters, dataIndex)
                         }
                         size="small"
                         style={{
