@@ -13,6 +13,7 @@ import { LanguageSelect } from '../components/LanguageSelect'
 import { TypeSelect } from '../components/TypeSelect'
 import { ClearOutlined } from '@ant-design/icons'
 import { IMAGE_TYPE } from '../../../../constants/imageType'
+import { stripTypename } from '@apollo/client/utilities'
 
 const UpdateMovieModal = () => {
     const {
@@ -95,18 +96,22 @@ const UpdateMovieModal = () => {
         setReleased(dayjs(currentMovie?.released))
 
         // map image to form
-        const posters = currentMovie?.images?.filter(
-            (image) => image?.type !== IMAGE_TYPE.GALLERY
-        )
-        const gallery = currentMovie?.images?.filter(
-            (image) => image?.type === IMAGE_TYPE.GALLERY
-        )
+        const posters =
+            currentMovie?.images?.filter(
+                (image) => image?.type !== IMAGE_TYPE.GALLERY
+            ) || []
+        const gallery =
+            currentMovie?.images?.filter(
+                (image) => image?.type === IMAGE_TYPE.GALLERY
+            ) || []
 
-        form.setFieldsValue({
+        const formValues = stripTypename({
             ...currentMovie,
             posters,
             gallery
         })
+
+        form.setFieldsValue(formValues)
     }, [currentMovie])
 
     return (
