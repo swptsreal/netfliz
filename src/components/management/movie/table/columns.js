@@ -1,8 +1,22 @@
 import React from 'react'
 import { CommonColumns } from '../../components/columns'
-import { Image } from 'antd'
+import { Image, Tag } from 'antd'
+import { MOVIE_KEYS } from '../../../../constants/movieKeys'
 
 export const movieColumns = () => {
+    const renderMovieType = (type) => {
+        switch (type) {
+            case MOVIE_KEYS.TYPE.MOVIE:
+                return <Tag color="blue">Phim lẻ</Tag>
+            case MOVIE_KEYS.TYPE.SERIES:
+                return <Tag color="green">Phim bộ</Tag>
+            case MOVIE_KEYS.TYPE.TV:
+                return <Tag color="orange">Phim TV</Tag>
+            default:
+                return <Tag color="red">Không xác định</Tag>
+        }
+    }
+
     const columns = [
         {
             title: 'Poster',
@@ -22,46 +36,47 @@ export const movieColumns = () => {
             )
         },
         {
-            title: 'Title',
+            title: 'Tiêu đề',
             dataIndex: 'title',
             key: 'title',
             width: '10%',
             searchable: true
         },
         {
-            title: 'Genre',
+            title: 'Thể loại',
             dataIndex: 'genre',
             key: 'genre',
             width: '10%',
             searchable: true
         },
         {
-            title: 'Plot',
+            title: 'Nội dung',
             dataIndex: 'plot',
             key: 'plot',
-            width: '35%'
+            width: '30%'
         },
         {
-            title: 'Rated',
+            title: 'Đánh giá',
             dataIndex: 'rated',
             key: 'rated',
             searchable: true
         },
         {
-            title: 'Released',
+            title: 'Ngày phát hành',
             dataIndex: 'released',
             key: 'released',
             searchable: true
         },
         {
-            title: 'Runtime',
-            dataIndex: 'runtime',
-            key: 'runtime',
-            searchable: true
+            title: 'Thể loại',
+            dataIndex: 'type',
+            key: 'type',
+            render: (text) => renderMovieType(text)
         },
         {
             title: 'Actions',
             key: 'actions',
+            width: '10%',
             dataIndex: 'actions'
         }
     ]

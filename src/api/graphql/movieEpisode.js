@@ -1,0 +1,27 @@
+import { gql } from '@apollo/client'
+
+export const GET_MOVIE_EPISODES = gql`
+    query GetMovieEpisodes($movieId: ID!, $page: Int, $pageSize: Int) {
+        getMovieEpisodes(movieId: $movieId, page: $page, pageSize: $pageSize) {
+            page
+            pageSize
+            total
+            totalPages
+            items {
+                id
+                episodeNumber
+                name
+                description
+                runtime
+                metadata
+                assets {
+                    id
+                    url
+                    assetType
+                    drm
+                    renditions
+                }
+            }
+        }
+    }
+`

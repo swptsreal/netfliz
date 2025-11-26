@@ -20,12 +20,7 @@ export const TypeSelect = ({ value }) => {
                 }
             ]}
         >
-            <Select
-                mode="multiple"
-                placeholder="Loại phim"
-                value={value}
-                options={options}
-            />
+            <Select placeholder="Loại phim" value={value} options={options} />
         </Form.Item>
     )
 }

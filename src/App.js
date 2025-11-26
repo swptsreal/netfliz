@@ -15,6 +15,7 @@ import TempLogin from './components/login/temp'
 import TempProfile from './components/profile/temp'
 import TempBrowseHome from './components/browse/home/temp'
 import TempSignUp from './components/signup/temp'
+import NotFound from './common/NotFound'
 
 function App() {
     return (
@@ -44,6 +45,7 @@ function App() {
                             path="403"
                             element={<Page403 href={BASE_HOME} />}
                         />
+                        <Route path="*" element={<NotFound />} />
                     </Routes>
                 </BrowserRouter>
             </AppContextProvider>
