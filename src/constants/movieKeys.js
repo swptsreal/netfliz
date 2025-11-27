@@ -6,6 +6,7 @@ export const MOVIE_KEYS = {
     },
     ASSET_TYPE: {
         VIDEO: 1,
-        SUBTITLE: 2
+        SUBTITLE: 2,
+        TRAILER: 3
     }
 }

@@ -6,6 +6,7 @@ import { useForm } from 'antd/es/form/Form'
 import defaultPoster from '../../../../assets/img/witcher.jpg'
 import EpisodeVideoTab from './videoTab'
 import EpisodeSubtitleTab from './subtitleTab'
+import { isYoutubeUrl } from '../../../../utils'
 
 const defaultFiles = [
     {
@@ -49,7 +50,19 @@ const UpdateEpisodeModal = () => {
                         uid: '1',
                         name: 'video.mp4',
                         status: 'done',
-                        url: formData.video.url
+                        url: formData.video.url,
+                        isYoutube: isYoutubeUrl(formData.video.url)
+                    }
+                ])
+            }
+            if (formData.trailer?.url) {
+                setTrailerFiles([
+                    {
+                        uid: '1',
+                        name: 'trailer.mp4',
+                        status: 'done',
+                        url: formData.trailer.url,
+                        isYoutube: isYoutubeUrl(formData.video.url)
                     }
                 ])
             }

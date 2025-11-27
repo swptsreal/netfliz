@@ -17,6 +17,10 @@ const MovieEpisodeTable = ({ episodes }) => {
             episode?.assets?.find(
                 (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.VIDEO
             ) || {}
+        const trailer =
+            episode?.assets?.find(
+                (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.TRAILER
+            ) || {}
         const subtitles =
             episode?.assets?.find(
                 (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.SUBTITLE
@@ -25,9 +29,15 @@ const MovieEpisodeTable = ({ episodes }) => {
         const formData = {
             ...episode,
             video: video,
+            vUrl: video.url,
             vDrm: JSON.parse(video.drm || '{}'),
             vRendition: JSON.parse(video.renditions || '{}'),
+            trailer: trailer,
+            tUrl: trailer.url,
+            tDrm: JSON.parse(trailer.drm || '{}'),
+            tRendition: JSON.parse(trailer.renditions || '{}'),
             subtitles: subtitles,
+            sUrl: subtitles.url,
             sDrm: JSON.parse(subtitles.drm || '{}'),
             sRendition: JSON.parse(subtitles.renditions || '{}')
         }

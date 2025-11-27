@@ -1,6 +1,7 @@
 import { Button, Col, Form, Input, Row, Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { useState } from 'react'
+import { getYoutubeId, isYoutubeUrl } from '../../../../utils'
 
 const EpisodeVideoTab = ({
     form,
@@ -42,19 +43,6 @@ const EpisodeVideoTab = ({
 
             video.src = URL.createObjectURL(file)
         })
-    }
-
-    // Extract YouTube video ID from URL
-    const getYoutubeId = (url) => {
-        const regExp =
-            /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/
-        const match = url.match(regExp)
-        return match && match[2].length === 11 ? match[2] : null
-    }
-
-    // Check if URL is from YouTube
-    const isYoutubeUrl = (url) => {
-        return url.match(/(youtube\.com|youtu\.be)/i)
     }
 
     const handleChange = async ({ fileList: newFileList }) => {
@@ -147,8 +135,8 @@ const EpisodeVideoTab = ({
         }
     }
 
-    const handleUrlChange = (e) => {
-        const url = e.target.value.trim()
+    const handleUrlChange = (value) => {
+        const url = value.trim()
         if (url) {
             // Create a file-like object for the URL
             const urlFile = {
@@ -156,7 +144,6 @@ const EpisodeVideoTab = ({
                 name: 'video-from-url',
                 status: 'done',
                 url: url,
-                isUrl: true,
                 isYoutube: isYoutubeUrl(url)
             }
             setVideoFiles([urlFile])
@@ -243,7 +230,7 @@ const EpisodeVideoTab = ({
                 <Form.Item name={`${itemName}Url`} label="Url">
                     <Input
                         placeholder="Nhập url hoặc tải lên để lấy url"
-                        onChange={handleUrlChange}
+                        onChange={(e) => handleUrlChange(e.target.value)}
                         value={currentVideoUrl}
                     />
                 </Form.Item>

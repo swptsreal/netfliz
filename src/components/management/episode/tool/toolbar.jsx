@@ -18,7 +18,7 @@ const MovieEpisodeToolbar = () => {
 
     return (
         <div className="my-2">
-            <Flex justify={'flex-end'}>
+            <Flex justify={'flex-end'} gap={8}>
                 <Button
                     icon={<PlusOutlined />}
                     type="primary"

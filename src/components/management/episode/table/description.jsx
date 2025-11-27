@@ -1,8 +1,16 @@
-import { Col, Descriptions, Row } from 'antd'
-import React from 'react'
+import { Col, Descriptions, Image, Row } from 'antd'
+import React, { useMemo } from 'react'
 import { renderGenreTag } from '../../../../utils'
+import { IMAGE_TYPE } from '../../../../constants/imageType'
 
 const MovieDescription = ({ movie }) => {
+    const posterUrl = useMemo(() => {
+        const poster = movie?.images?.find(
+            (image) => image?.type === IMAGE_TYPE.POSTER
+        )
+        return poster?.url
+    }, [movie])
+
     const items = [
         {
             key: 'name',
@@ -41,7 +49,9 @@ const MovieDescription = ({ movie }) => {
 
     return (
         <Row gutter={[16, 16]}>
-            <Col span={4}>Ảnh</Col>
+            <Col span={4}>
+                <Image title="Poster" src={posterUrl} alt={movie?.title} />
+            </Col>
             <Col span={20}>
                 <Descriptions bordered title="Thông tin" items={items} />
             </Col>

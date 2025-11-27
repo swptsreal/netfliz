@@ -81,3 +81,16 @@ export const getBase64 = (file) =>
         reader.onload = () => resolve(reader.result)
         reader.onerror = (error) => reject(error)
     })
+
+// Extract YouTube video ID from URL
+export const getYoutubeId = (url) => {
+    const regExp =
+        /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/
+    const match = url.match(regExp)
+    return match && match[2].length === 11 ? match[2] : null
+}
+
+// Check if URL is from YouTube
+export const isYoutubeUrl = (url) => {
+    return url.match(/(youtube\.com|youtu\.be)/i)
+}
