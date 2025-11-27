@@ -25,3 +25,26 @@ export const GET_MOVIE_EPISODES = gql`
         }
     }
 `
+
+export const UPDATE_MOVIE_EPISODE = gql`
+    mutation UpdateMovieEpisode(
+        $movieId: ID!
+        $movieEpisode: MovieEpisodeInput!
+    ) {
+        updateMovieEpisode(movieId: $movieId, movieEpisode: $movieEpisode) {
+            id
+            episodeNumber
+            name
+            description
+            runtime
+            metadata
+            assets {
+                id
+                url
+                assetType
+                drm
+                renditions
+            }
+        }
+    }
+`

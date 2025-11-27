@@ -2,7 +2,8 @@ export const episodeColumns = [
     {
         title: 'Episode Number',
         dataIndex: 'episodeNumber',
-        key: 'episodeNumber'
+        key: 'episodeNumber',
+        width: '10%'
     },
     {
         title: 'Name',
@@ -23,5 +24,10 @@ export const episodeColumns = [
         title: 'Metadata',
         dataIndex: 'metadata',
         key: 'metadata'
+    },
+    {
+        title: 'Actions',
+        dataIndex: 'actions',
+        key: 'actions'
     }
 ]

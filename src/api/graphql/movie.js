@@ -162,6 +162,41 @@ export const GET_MOVIES_BY_FILTER = gql`
     }
 `
 
+export const GET_MOVIE_BY_ID = gql`
+    query GetMovieById($id: ID!) {
+        getMovieById(id: $id) {
+            id
+            title
+            year
+            trailer
+            rated
+            released
+            runtime
+            genre
+            director
+            writer
+            actors
+            plot
+            languages
+            country
+            awards
+            poster
+            nfFileId
+            metaScore
+            imdbRating
+            imdbVotes
+            type
+            response
+            categories
+            images {
+                id
+                type
+                url
+            }
+        }
+    }
+`
+
 export const CREATE_MOVIE = gql`
     mutation CreateMovie($movie: MovieInput!) {
         createMovie(movie: $movie) {

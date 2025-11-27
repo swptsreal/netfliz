@@ -1,9 +1,44 @@
 import { Table } from 'antd'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { episodeColumns } from './columns'
+import { movieEpisodeMapper } from './mapper'
+import { useMovieEpisodeContext } from '../../../../context/management/movieEpisodeContext'
+import { FORM_KEYS } from '../../../../constants/formKeys'
+import { MOVIE_KEYS } from '../../../../constants/movieKeys'
 
-const MovieEpisodeTable = () => {
+const MovieEpisodeTable = ({ episodes }) => {
+    const { setFormMode, setFormData } = useMovieEpisodeContext()
     const [dataSource, setDataSource] = useState([])
+
+    const onEdit = (episode) => {
+        setFormMode(FORM_KEYS.UPDATE)
+
+        const video =
+            episode?.assets?.find(
+                (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.VIDEO
+            ) || {}
+        const subtitles =
+            episode?.assets?.find(
+                (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.SUBTITLE
+            ) || {}
+
+        const formData = {
+            ...episode,
+            video: video,
+            vDrm: JSON.parse(video.drm || '{}'),
+            vRendition: JSON.parse(video.renditions || '{}'),
+            subtitles: subtitles,
+            sDrm: JSON.parse(subtitles.drm || '{}'),
+            sRendition: JSON.parse(subtitles.renditions || '{}')
+        }
+        setFormData(formData)
+    }
+
+    useEffect(() => {
+        if (episodes) {
+            setDataSource(movieEpisodeMapper(episodes?.items, onEdit))
+        }
+    }, [episodes])
 
     return <Table columns={episodeColumns} dataSource={dataSource} />
 }

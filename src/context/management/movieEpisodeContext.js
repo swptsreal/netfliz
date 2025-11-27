@@ -1,7 +1,9 @@
-import { createContext, useContext, useMemo } from 'react'
+import { createContext, useContext, useMemo, useState } from 'react'
 import { useQuery } from '@apollo/client'
 import { GET_MOVIE_EPISODES } from '../../api/graphql/movieEpisode'
 import { useSearchParams } from 'react-router-dom'
+import { GET_MOVIE_BY_ID } from '../../api/graphql/movie'
+import { FORM_KEYS } from '../../constants/formKeys'
 
 const MovieEpisodeContext = createContext(null)
 
@@ -17,24 +19,47 @@ export const useMovieEpisodeContext = () => {
 
 const MovieEpisodeContextProvider = ({ children }) => {
     const [searchParams] = useSearchParams()
+    const [formMode, setFormMode] = useState(FORM_KEYS.NONE)
+    const [formData, setFormData] = useState({})
+
     const movieId = useMemo(() => {
         return searchParams.get('movieId')
     }, [searchParams])
 
-    const { data, loading, error } = useQuery(GET_MOVIE_EPISODES, {
-        variables: {
-            movieId: movieId,
-            page: 0,
-            pageSize: 20
-        },
-        skip: !movieId
-    })
+    const { data: dataMovie, loading: loadingMovie } = useQuery(
+        GET_MOVIE_BY_ID,
+        {
+            variables: {
+                id: movieId
+            },
+            skip: !movieId
+        }
+    )
+
+    const { data: dataEpisodes, loading: loadingEpisodes } = useQuery(
+        GET_MOVIE_EPISODES,
+        {
+            variables: {
+                movieId: movieId,
+                page: 0,
+                pageSize: 20
+            },
+            skip: !movieId
+        }
+    )
 
     const contextValue = useMemo(() => {
         return {
-            data
+            dataEpisodes: dataEpisodes?.getMovieEpisodes,
+            loadingEpisodes,
+            dataMovie: dataMovie?.getMovieById,
+            loadingMovie,
+            formMode,
+            setFormMode,
+            formData,
+            setFormData
         }
-    }, [data])
+    }, [dataEpisodes, loadingEpisodes, dataMovie, formMode, formData])
 
     return (
         <MovieEpisodeContext.Provider value={contextValue}>

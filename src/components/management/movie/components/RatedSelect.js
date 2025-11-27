@@ -1,9 +1,9 @@
 import { Form, Select } from 'antd'
 import React from 'react'
-import { useMovieContext } from '../../../../context/management/movieContext'
+import { useMovieManagementContext } from '../../../../context/management/movieManagementContext'
 
 export const RatedSelect = ({ value }) => {
-    const { movieRated } = useMovieContext()
+    const { movieRated } = useMovieManagementContext()
 
     const options = movieRated?.map((rated) => ({
         value: rated?.value,

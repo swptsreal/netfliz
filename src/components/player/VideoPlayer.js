@@ -4,14 +4,12 @@ import 'video.js/dist/video-js.css'
 import './videojs-netflix.css'
 import 'videojs-playlist/dist/videojs-playlist'
 import 'videojs-hotkeys'
-import { useBrowseContext } from '../../context/browseContext'
 
-const VideoPlayer = ({ options, onEnded }) => {
+const VideoPlayer = ({ ref, options, onEnded }) => {
     const videoRef = useRef(null)
-    const { playerRef } = useBrowseContext()
 
     useEffect(() => {
-        if (!playerRef?.current) {
+        if (!ref?.current) {
             const player = videojs(videoRef.current, options, () => {
                 console.log('Player is ready')
             })
@@ -24,13 +22,13 @@ const VideoPlayer = ({ options, onEnded }) => {
                 onEnded?.()
             })
 
-            playerRef.current = player
+            ref.current = player
         }
 
         return () => {
-            if (playerRef?.current) {
-                playerRef.current.dispose()
-                playerRef.current = null
+            if (ref?.current) {
+                ref.current.dispose()
+                ref.current = null
             }
         }
     }, [options])

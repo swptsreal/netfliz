@@ -1,9 +1,9 @@
 import { Form, Select } from 'antd'
 import React from 'react'
-import { useMovieContext } from '../../../../context/management/movieContext'
+import { useMovieManagementContext } from '../../../../context/management/movieManagementContext'
 
 export const LanguageSelect = ({ value }) => {
-    const { movieLanguages } = useMovieContext()
+    const { movieLanguages } = useMovieManagementContext()
 
     const options = movieLanguages?.map((language) => ({
         value: language?.value,

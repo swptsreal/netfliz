@@ -1,11 +1,14 @@
 import MovieEpisodeContextProvider from '../../../context/management/movieEpisodeContext'
-import MovieEpisodeTable from './table'
+import MovieEpisodeContent from './content'
+import MovieManagementContextProvider from '../../../context/management/movieManagementContext'
 
 const MovieEpisodeManagement = () => {
     return (
-        <MovieEpisodeContextProvider>
-            <MovieEpisodeTable />
-        </MovieEpisodeContextProvider>
+        <MovieManagementContextProvider>
+            <MovieEpisodeContextProvider>
+                <MovieEpisodeContent />
+            </MovieEpisodeContextProvider>
+        </MovieManagementContextProvider>
     )
 }
 
