@@ -36,7 +36,8 @@ const MovieEpisodeTable = ({ episodes }) => {
             subtitles: subtitles,
             sUrl: subtitles?.url,
             sDrm: subtitles?.drm,
-            sRendition: subtitles?.renditions
+            sRendition: subtitles?.renditions,
+            posters: episode?.posters
         }
         setFormData(formData)
     }

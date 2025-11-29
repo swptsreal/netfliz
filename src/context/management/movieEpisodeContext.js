@@ -36,22 +36,24 @@ const MovieEpisodeContextProvider = ({ children }) => {
         }
     )
 
-    const { data: dataEpisodes, loading: loadingEpisodes } = useQuery(
-        GET_MOVIE_EPISODES,
-        {
-            variables: {
-                movieId: movieId,
-                page: 0,
-                pageSize: 20
-            },
-            skip: !movieId
-        }
-    )
+    const {
+        data: dataEpisodes,
+        loading: loadingEpisodes,
+        refetch: refetchEpisodes
+    } = useQuery(GET_MOVIE_EPISODES, {
+        variables: {
+            movieId: movieId,
+            page: 0,
+            pageSize: 20
+        },
+        skip: !movieId
+    })
 
     const contextValue = useMemo(() => {
         return {
             dataEpisodes: dataEpisodes?.getMovieEpisodes,
             loadingEpisodes,
+            refetchEpisodes,
             dataMovie: dataMovie?.getMovieById,
             loadingMovie,
             formMode,

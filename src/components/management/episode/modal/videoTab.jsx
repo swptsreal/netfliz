@@ -2,6 +2,7 @@ import { Button, Col, Form, Input, Row, Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { useState } from 'react'
 import { getYoutubeId, isYoutubeUrl } from '../../../../utils'
+import { uploadAsset } from '../../../../api/uploadFile/api'
 
 const EpisodeVideoTab = ({
     form,
@@ -157,6 +158,44 @@ const EpisodeVideoTab = ({
         }
     }
 
+    const handleUploadVideo = ({ file, onSuccess, onError, onProgress }) => {
+        const formData = new FormData()
+        formData.append('file', file)
+
+        // Add additional data if needed
+        formData.append('type', isTrailer ? 'trailer' : 'video')
+
+        uploadAsset(formData, {
+            onUploadProgress: (progressEvent) => {
+                const percentCompleted = Math.round(
+                    (progressEvent.loaded * 100) / (progressEvent.total || 1)
+                )
+                onProgress({ percent: percentCompleted }, file)
+            }
+        })
+            .then((response) => {
+                // Set the fileDownloadUri to the form field
+                const { success, data } = response
+                if (success) {
+                    form.setFieldsValue({
+                        [urlKey]: data.fileDownloadUri
+                    })
+                }
+                onSuccess(response, file)
+            })
+            .catch((error) => {
+                console.error('Upload error:', error)
+                onError(error)
+            })
+
+        return {
+            abort() {
+                console.log('Upload aborted')
+                // You might want to cancel the upload request here if possible
+            }
+        }
+    }
+
     return (
         <Row gutter={[16, 16]}>
             <Col span={12}>
@@ -167,6 +206,7 @@ const EpisodeVideoTab = ({
                         defaultFileList={videoFiles}
                         onChange={handleChange}
                         onRemove={handleRemove}
+                        customRequest={(options) => handleUploadVideo(options)}
                     >
                         <Button type="primary" icon={<UploadOutlined />}>
                             Upload

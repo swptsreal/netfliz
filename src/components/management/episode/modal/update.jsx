@@ -12,6 +12,7 @@ import { IMAGE_TYPE } from '../../../../constants/imageType'
 import { useMutation } from '@apollo/client'
 import { UPDATE_MOVIE_EPISODE } from '../../../../api/graphql/movieEpisode'
 import { MOVIE_KEYS } from '../../../../constants/movieKeys'
+import { stripTypename } from '@apollo/client/utilities'
 
 const UpdateEpisodeModal = () => {
     const { formMode, setFormMode, formData, setFormData, dataMovie } =
@@ -136,11 +137,13 @@ const UpdateEpisodeModal = () => {
             const { success, data } = await uploadGallery(formData)
             if (success) {
                 form.setFieldsValue({
-                    poster: {
-                        id: data?.id,
-                        type: IMAGE_TYPE.POSTER,
-                        url: data?.fileDownloadUri
-                    }
+                    posters: [
+                        {
+                            id: data?.id,
+                            type: IMAGE_TYPE.POSTER,
+                            url: data?.fileDownloadUri
+                        }
+                    ]
                 })
             }
 
@@ -197,8 +200,11 @@ const UpdateEpisodeModal = () => {
             })
         }
 
-        if (values?.poster) {
-            posters.push(values?.poster)
+        if (values?.posters) {
+            const posters = values?.posters.map((poster) =>
+                stripTypename(poster)
+            )
+            posters.push(...posters)
         }
 
         const episode = {
@@ -208,7 +214,7 @@ const UpdateEpisodeModal = () => {
             episodeNumber: values.episodeNumber,
             episodeOrder: values.episodeOrder,
             runtime: values.runtime,
-            metadata: JSON.stringify(values.metadata),
+            metadata: values.metadata,
             assets,
             posters
         }
@@ -221,15 +227,18 @@ const UpdateEpisodeModal = () => {
         })
             .then((res) => {
                 console.log(res)
+                onCancel()
+                message.success('Cập nhật thành công')
             })
             .catch((err) => {
                 console.log('Error:', err)
+                message.error(err?.message || 'Cập nhật thất bại')
             })
     }
 
     return (
         <Modal
-            title="update"
+            title="Cập nhật tập phim"
             open={openModal}
             onCancel={onCancel}
             onOk={handleOnOk}
@@ -238,7 +247,7 @@ const UpdateEpisodeModal = () => {
             <Form form={form} title="form" layout="vertical">
                 <Row gutter={[16, 16]}>
                     <Col span={6}>
-                        <Form.Item name="poster" label="">
+                        <Form.Item name="posters" label="">
                             <UploadPoster
                                 title="Poster"
                                 ratio={16 / 9}
