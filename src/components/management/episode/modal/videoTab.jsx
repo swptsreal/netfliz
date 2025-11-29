@@ -12,6 +12,9 @@ const EpisodeVideoTab = ({
     const [currentVideoUrl, setCurrentVideoUrl] = useState('')
     const formName = isTrailer ? 'trailer' : 'video'
     const itemName = formName[0]
+    const urlKey = `${itemName}Url`
+    const drmKey = `${itemName}Drm`
+    const renditionKey = `${itemName}Rendition`
 
     const getVideoMetadata = (file) => {
         return new Promise((resolve) => {
@@ -70,7 +73,7 @@ const EpisodeVideoTab = ({
                         if (!metadata.error) {
                             // Update form fields with video metadata
                             form.setFieldsValue({
-                                vDrm: JSON.stringify(
+                                [drmKey]: JSON.stringify(
                                     {
                                         type: 'Standard',
                                         protection: 'AES-128',
@@ -80,7 +83,7 @@ const EpisodeVideoTab = ({
                                     null,
                                     2
                                 ),
-                                vRendition: JSON.stringify(
+                                [renditionKey]: JSON.stringify(
                                     {
                                         quality: 'HD',
                                         codec: 'H.264',
@@ -227,17 +230,17 @@ const EpisodeVideoTab = ({
                 </div>
             </Col>
             <Col span={12}>
-                <Form.Item name={`${itemName}Url`} label="Url">
+                <Form.Item name={urlKey} label="Url">
                     <Input
                         placeholder="Nhập url hoặc tải lên để lấy url"
                         onChange={(e) => handleUrlChange(e.target.value)}
                         value={currentVideoUrl}
                     />
                 </Form.Item>
-                <Form.Item name={`${itemName}Drm`} label="DRM">
+                <Form.Item name={drmKey} label="DRM">
                     <Input.TextArea />
                 </Form.Item>
-                <Form.Item name={`${itemName}Rendition`} label="Rendition">
+                <Form.Item name={renditionKey} label="Rendition">
                     <Input.TextArea />
                 </Form.Item>
             </Col>

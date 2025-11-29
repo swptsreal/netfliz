@@ -1,29 +1,31 @@
-import { Col, Form, Image, Input, Modal, Row, Tabs } from 'antd'
+import { Col, Form, Input, message, Modal, Row, Tabs } from 'antd'
 import { useMovieEpisodeContext } from '../../../../context/management/movieEpisodeContext'
 import { useEffect, useMemo, useState } from 'react'
 import { FORM_KEYS } from '../../../../constants/formKeys'
 import { useForm } from 'antd/es/form/Form'
-import defaultPoster from '../../../../assets/img/witcher.jpg'
 import EpisodeVideoTab from './videoTab'
 import EpisodeSubtitleTab from './subtitleTab'
 import { isYoutubeUrl } from '../../../../utils'
-
-const defaultFiles = [
-    {
-        uid: '-1',
-        name: 'image.png',
-        status: 'done',
-        url: defaultPoster
-    }
-]
+import UploadPoster from '../../../common/UploadPoster'
+import { uploadGallery } from '../../../../api/uploadFile/api'
+import { IMAGE_TYPE } from '../../../../constants/imageType'
+import { useMutation } from '@apollo/client'
+import { UPDATE_MOVIE_EPISODE } from '../../../../api/graphql/movieEpisode'
+import { MOVIE_KEYS } from '../../../../constants/movieKeys'
 
 const UpdateEpisodeModal = () => {
-    const { formMode, setFormMode, formData, setFormData } =
+    const { formMode, setFormMode, formData, setFormData, dataMovie } =
         useMovieEpisodeContext()
     const [form] = useForm()
     const [videoFiles, setVideoFiles] = useState([])
     const [trailerFiles, setTrailerFiles] = useState([])
-    const [subtitleFiles, setSubtitleFiles] = useState(defaultFiles)
+    const [subtitleFiles, setSubtitleFiles] = useState([])
+    const [updateEpisode] = useMutation(UPDATE_MOVIE_EPISODE)
+
+    const posterUrl = useMemo(() => {
+        const posters = formData?.posters || []
+        return posters?.find((poster) => poster.type === IMAGE_TYPE.POSTER)?.url
+    }, [formData])
 
     // Cleanup object URLs when component unmounts or when form data changes
     useEffect(() => {
@@ -89,16 +91,6 @@ const UpdateEpisodeModal = () => {
         form.resetFields()
     }
 
-    const onFinish = () => {
-        form.validateFields((err, values) => {
-            if (!err) {
-                console.log('Received values of form:', values)
-            }
-        }).then((values) => {
-            console.log('Received values of form:', values)
-        })
-    }
-
     console.log('formValues', form.getFieldsValue(), formData)
     console.log('videoFile', videoFiles)
 
@@ -139,17 +131,121 @@ const UpdateEpisodeModal = () => {
         }
     ]
 
+    const handleUploadPoster = async (formData) => {
+        try {
+            const { success, data } = await uploadGallery(formData)
+            if (success) {
+                form.setFieldsValue({
+                    poster: {
+                        id: data?.id,
+                        type: IMAGE_TYPE.POSTER,
+                        url: data?.fileDownloadUri
+                    }
+                })
+            }
+
+            return data
+        } catch (error) {
+            console.error('Upload error:', error)
+            message.error(error?.response?.data?.message || 'Tải lên thất bại')
+            return null
+        }
+    }
+
+    const handleOnOk = () => {
+        form.validateFields()
+            .then((values) => {
+                handleUpdateEpisode(values)
+            })
+            .catch((err) => {
+                console.log('Error:', err)
+            })
+    }
+
+    const handleUpdateEpisode = (values) => {
+        // merge video, trailer, subtitle
+        const assets = []
+        const posters = []
+
+        if (values?.video) {
+            assets.push({
+                id: values?.video?.id,
+                url: values?.vUrl,
+                drm: values?.vDrm,
+                renditions: values?.vRendition,
+                assetType: MOVIE_KEYS.ASSET_TYPE.VIDEO
+            })
+        }
+
+        if (values?.trailer) {
+            assets.push({
+                id: values?.trailer?.id,
+                url: values?.tUrl,
+                drm: values?.tDrm,
+                renditions: values?.tRendition,
+                assetType: MOVIE_KEYS.ASSET_TYPE.TRAILER
+            })
+        }
+
+        if (values?.subtitles) {
+            assets.push({
+                id: values?.subtitles?.id,
+                url: values?.sUrl,
+                drm: values?.sDrm,
+                renditions: values?.sRendition,
+                assetType: MOVIE_KEYS.ASSET_TYPE.SUBTITLE
+            })
+        }
+
+        if (values?.poster) {
+            posters.push(values?.poster)
+        }
+
+        const episode = {
+            id: formData?.id,
+            name: values.name,
+            description: values.description,
+            episodeNumber: values.episodeNumber,
+            episodeOrder: values.episodeOrder,
+            runtime: values.runtime,
+            metadata: JSON.stringify(values.metadata),
+            assets,
+            posters
+        }
+
+        updateEpisode({
+            variables: {
+                movieId: dataMovie?.id,
+                movieEpisode: episode
+            }
+        })
+            .then((res) => {
+                console.log(res)
+            })
+            .catch((err) => {
+                console.log('Error:', err)
+            })
+    }
+
     return (
-        <Modal title="update" open={openModal} onCancel={onCancel} width={1000}>
-            <Form
-                form={form}
-                title="form"
-                layout="vertical"
-                onFinish={onFinish}
-            >
+        <Modal
+            title="update"
+            open={openModal}
+            onCancel={onCancel}
+            onOk={handleOnOk}
+            width={1000}
+        >
+            <Form form={form} title="form" layout="vertical">
                 <Row gutter={[16, 16]}>
                     <Col span={6}>
-                        <Image src={defaultFiles[0].url} />
+                        <Form.Item name="poster" label="">
+                            <UploadPoster
+                                title="Poster"
+                                ratio={16 / 9}
+                                previewUrl={posterUrl}
+                                onUpload={handleUploadPoster}
+                            />
+                        </Form.Item>
                     </Col>
                     <Col span={18}>
                         <Row gutter={[16, 16]}>

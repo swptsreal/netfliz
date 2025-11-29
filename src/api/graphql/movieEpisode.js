@@ -21,6 +21,11 @@ export const GET_MOVIE_EPISODES = gql`
                     drm
                     renditions
                 }
+                posters {
+                    id
+                    type
+                    url
+                }
             }
         }
     }
