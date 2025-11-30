@@ -18,9 +18,9 @@ const UpdateEpisodeModal = () => {
     const { formMode, setFormMode, formData, setFormData, dataMovie } =
         useMovieEpisodeContext()
     const [form] = useForm()
-    const [videoFiles, setVideoFiles] = useState([])
-    const [trailerFiles, setTrailerFiles] = useState([])
-    const [subtitleFiles, setSubtitleFiles] = useState([])
+    const [videoFile, setVideoFile] = useState({})
+    const [trailerFile, setTrailerFile] = useState({})
+    const [subtitleFile, setSubtitleFile] = useState({})
     const [updateEpisode] = useMutation(UPDATE_MOVIE_EPISODE)
 
     const posterUrl = useMemo(() => {
@@ -31,16 +31,15 @@ const UpdateEpisodeModal = () => {
     // Cleanup object URLs when component unmounts or when form data changes
     useEffect(() => {
         return () => {
-            videoFiles.forEach((file) => {
-                if (file.originFileObj && file.url) {
-                    URL.revokeObjectURL(file.url)
-                }
-            })
-            trailerFiles.forEach((file) => {
-                if (file.originFileObj && file.url) {
-                    URL.revokeObjectURL(file.url)
-                }
-            })
+            if (videoFile.originFileObj && videoFile.url) {
+                URL.revokeObjectURL(videoFile.url)
+            }
+            if (trailerFile.originFileObj && trailerFile.url) {
+                URL.revokeObjectURL(trailerFile.url)
+            }
+            if (subtitleFile.originFileObj && subtitleFile.url) {
+                URL.revokeObjectURL(subtitleFile.url)
+            }
         }
     }, [])
 
@@ -48,36 +47,30 @@ const UpdateEpisodeModal = () => {
         if (formData) {
             form.setFieldsValue(formData)
             if (formData.video?.url) {
-                setVideoFiles([
-                    {
-                        uid: '1',
-                        name: 'video.mp4',
-                        status: 'done',
-                        url: formData.video.url,
-                        isYoutube: isYoutubeUrl(formData.video.url)
-                    }
-                ])
+                setVideoFile({
+                    uid: formData.video?.id,
+                    name: formData.video?.name,
+                    status: 'done',
+                    url: formData.video.url,
+                    isYoutube: isYoutubeUrl(formData.video.url)
+                })
             }
             if (formData.trailer?.url) {
-                setTrailerFiles([
-                    {
-                        uid: '1',
-                        name: 'trailer.mp4',
-                        status: 'done',
-                        url: formData.trailer.url,
-                        isYoutube: isYoutubeUrl(formData.video.url)
-                    }
-                ])
+                setTrailerFile({
+                    uid: formData.trailer?.id,
+                    name: formData.trailer?.name,
+                    status: 'done',
+                    url: formData.trailer.url,
+                    isYoutube: isYoutubeUrl(formData.trailer.url)
+                })
             }
             if (formData.subtitles?.url) {
-                setSubtitleFiles([
-                    {
-                        uid: '2',
-                        name: 'subtitle.sub',
-                        status: 'done',
-                        url: formData.subtitles.url
-                    }
-                ])
+                setSubtitleFile({
+                    uid: formData.subtitles?.id,
+                    name: formData.subtitles?.name,
+                    status: 'done',
+                    url: formData.subtitles.url
+                })
             }
         }
     }, [formData])
@@ -93,7 +86,7 @@ const UpdateEpisodeModal = () => {
     }
 
     console.log('formValues', form.getFieldsValue(), formData)
-    console.log('videoFile', videoFiles)
+    console.log('videoFile', videoFile)
 
     const tabItems = [
         {
@@ -102,8 +95,8 @@ const UpdateEpisodeModal = () => {
             children: (
                 <EpisodeVideoTab
                     form={form}
-                    videoFiles={videoFiles}
-                    setVideoFiles={setVideoFiles}
+                    videoFile={videoFile}
+                    setVideoFile={setVideoFile}
                 />
             )
         },
@@ -113,8 +106,8 @@ const UpdateEpisodeModal = () => {
             children: (
                 <EpisodeVideoTab
                     form={form}
-                    videoFiles={trailerFiles}
-                    setVideoFiles={setTrailerFiles}
+                    videoFile={trailerFile}
+                    setVideoFile={setTrailerFile}
                     isTrailer={true}
                 />
             )
@@ -125,8 +118,8 @@ const UpdateEpisodeModal = () => {
             children: (
                 <EpisodeSubtitleTab
                     form={form}
-                    subtitleFiles={subtitleFiles}
-                    setSubtitleFiles={setSubtitleFiles}
+                    subtitleFile={subtitleFile}
+                    setSubtitleFile={setSubtitleFile}
                 />
             )
         }
@@ -135,17 +128,22 @@ const UpdateEpisodeModal = () => {
     const handleUploadPoster = async (formData) => {
         try {
             const { success, data } = await uploadGallery(formData)
+
             if (success) {
                 form.setFieldsValue({
                     posters: [
                         {
                             id: data?.id,
+                            name: data?.fileName,
+                            format: data?.fileExtension,
                             type: IMAGE_TYPE.POSTER,
                             url: data?.fileDownloadUri
                         }
                     ]
                 })
             }
+
+            console.log('from values ', form.getFieldsValue())
 
             return data
         } catch (error) {
@@ -170,9 +168,16 @@ const UpdateEpisodeModal = () => {
         const assets = []
         const posters = []
 
+        console.log('form values', values)
+
         if (values?.video) {
+            const fileResponse = values?.video?.file?.response?.data
+
             assets.push({
                 id: values?.video?.id,
+                fileId: values?.video?.fileId || fileResponse?.id,
+                name: values?.video?.name || values?.video?.file?.name,
+                format: values?.video?.type || values?.video?.file?.type,
                 url: values?.vUrl,
                 drm: values?.vDrm,
                 renditions: values?.vRendition,
@@ -181,8 +186,13 @@ const UpdateEpisodeModal = () => {
         }
 
         if (values?.trailer) {
+            const fileResponse = values?.trailer?.file?.response?.data
+
             assets.push({
                 id: values?.trailer?.id,
+                fileId: values?.trailer?.fileId || fileResponse?.id,
+                name: values?.trailer?.name || values?.trailer?.file?.name,
+                format: values?.trailer?.type || values?.trailer?.file?.type,
                 url: values?.tUrl,
                 drm: values?.tDrm,
                 renditions: values?.tRendition,
@@ -191,8 +201,14 @@ const UpdateEpisodeModal = () => {
         }
 
         if (values?.subtitles) {
+            const fileResponse = values?.subtitles?.file?.response?.data
+
             assets.push({
                 id: values?.subtitles?.id,
+                fileId: values?.subtitles?.fileId || fileResponse?.id,
+                name: values?.subtitles?.name || values?.subtitles?.file?.name,
+                format:
+                    values?.subtitles?.type || values?.subtitles?.file?.type,
                 url: values?.sUrl,
                 drm: values?.sDrm,
                 renditions: values?.sRendition,
@@ -201,10 +217,8 @@ const UpdateEpisodeModal = () => {
         }
 
         if (values?.posters) {
-            const posters = values?.posters.map((poster) =>
-                stripTypename(poster)
-            )
-            posters.push(...posters)
+            const strip = values?.posters.map((poster) => stripTypename(poster))
+            posters.push(...strip)
         }
 
         const episode = {
@@ -218,6 +232,8 @@ const UpdateEpisodeModal = () => {
             assets,
             posters
         }
+
+        console.log('episode', episode)
 
         updateEpisode({
             variables: {

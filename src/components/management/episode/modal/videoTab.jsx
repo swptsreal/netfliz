@@ -6,8 +6,8 @@ import { uploadAsset } from '../../../../api/uploadFile/api'
 
 const EpisodeVideoTab = ({
     form,
-    videoFiles,
-    setVideoFiles,
+    videoFile,
+    setVideoFile,
     isTrailer = false
 }) => {
     const [currentVideoUrl, setCurrentVideoUrl] = useState('')
@@ -49,94 +49,79 @@ const EpisodeVideoTab = ({
         })
     }
 
-    const handleChange = async ({ fileList: newFileList }) => {
-        if (!newFileList || newFileList.length === 0) {
-            setVideoFiles([])
+    const handleChange = async ({ file, fileList }) => {
+        if (!fileList || fileList.length === 0) {
+            // Clean up the old file URL if it exists
+            if (videoFile?.originFileObj && videoFile?.url) {
+                URL.revokeObjectURL(videoFile.url)
+            }
+            setVideoFile(null)
+            updateFormValues(undefined, '')
             return
         }
 
-        const updatedFiles = []
+        // Only keep the latest file
+        const newFile = fileList[fileList.length - 1]
 
-        for (const file of newFileList) {
-            // If it's a new file (not yet uploaded), create an object URL for preview
-            if (file.originFileObj) {
-                file.url = URL.createObjectURL(file.originFileObj)
+        // If it's a new file (not yet uploaded), create an object URL for preview
+        if (newFile.originFileObj) {
+            newFile.url = URL.createObjectURL(newFile.originFileObj)
 
-                // Get video metadata for the first file
-                if (
-                    updatedFiles.length === 0 &&
-                    file.originFileObj.type.startsWith('video/')
-                ) {
-                    try {
-                        const metadata = await getVideoMetadata(
-                            file.originFileObj
+            // Get video metadata
+            try {
+                const metadata = await getVideoMetadata(newFile.originFileObj)
+                if (!metadata.error) {
+                    // Update form fields with video metadata
+                    form.setFieldsValue({
+                        [drmKey]: JSON.stringify(
+                            {
+                                type: 'Standard',
+                                protection: 'AES-128',
+                                keyRotation: 'Enabled',
+                                ...metadata
+                            },
+                            null,
+                            2
+                        ),
+                        [renditionKey]: JSON.stringify(
+                            {
+                                quality: 'HD',
+                                codec: 'H.264',
+                                bitrate: '2000-5000 kbps',
+                                resolution: metadata.resolution,
+                                aspectRatio: metadata.aspectRatio,
+                                frameRate: '24-60 FPS'
+                            },
+                            null,
+                            2
                         )
-                        if (!metadata.error) {
-                            // Update form fields with video metadata
-                            form.setFieldsValue({
-                                [drmKey]: JSON.stringify(
-                                    {
-                                        type: 'Standard',
-                                        protection: 'AES-128',
-                                        keyRotation: 'Enabled',
-                                        ...metadata
-                                    },
-                                    null,
-                                    2
-                                ),
-                                [renditionKey]: JSON.stringify(
-                                    {
-                                        quality: 'HD',
-                                        codec: 'H.264',
-                                        bitrate: '2000-5000 kbps',
-                                        resolution: metadata.resolution,
-                                        aspectRatio: metadata.aspectRatio,
-                                        frameRate: '24-60 FPS'
-                                    },
-                                    null,
-                                    2
-                                )
-                            })
-                        }
-                    } catch (error) {
-                        console.error('Error getting video metadata:', error)
-                    }
+                    })
                 }
-            } else if (file.response) {
-                file.url = file.response.url
+            } catch (error) {
+                console.error('Error getting video metadata:', error)
             }
-            updatedFiles.push(file)
+        } else if (newFile.response) {
+            newFile.url = newFile.response.url
         }
 
-        // Revoke old object URLs to prevent memory leaks
-        videoFiles.forEach((file) => {
-            if (file.originFileObj && file.url) {
-                URL.revokeObjectURL(file.url)
-            }
-        })
+        // Clean up the old file URL if it exists
+        if (videoFile?.originFileObj && videoFile?.url) {
+            URL.revokeObjectURL(videoFile.url)
+        }
 
-        setVideoFiles(updatedFiles)
+        setVideoFile(newFile)
+        // updateFormValues(newFile, newFile.url)
     }
 
-    const handleRemove = (file) => {
+    const handleRemove = () => {
         // Clean up the object URL if this was a local file
-        if (file.originFileObj && file.url) {
-            URL.revokeObjectURL(file.url)
+        if (videoFile?.originFileObj && videoFile?.url) {
+            URL.revokeObjectURL(videoFile.url)
         }
 
-        // Update the files state
-        const updatedFiles = videoFiles.filter((f) => f.uid !== file.uid)
-        setVideoFiles(updatedFiles)
-
-        // Clear the video URL in the form if no files are left
-        if (updatedFiles.length === 0) {
-            form.setFieldsValue({
-                video: undefined,
-                vUrl: '',
-                vDrm: '',
-                vRendition: ''
-            })
-        }
+        // Clear the video file
+        setVideoFile(null)
+        updateFormValues(undefined, '')
     }
 
     const handleUrlChange = (value) => {
@@ -150,12 +135,27 @@ const EpisodeVideoTab = ({
                 url: url,
                 isYoutube: isYoutubeUrl(url)
             }
-            setVideoFiles([urlFile])
+            setVideoFile(urlFile)
             setCurrentVideoUrl(url)
+            updateFormValues(urlFile, url)
         } else {
-            setVideoFiles([])
+            setVideoFile(null)
             setCurrentVideoUrl('')
+            updateFormValues(undefined, '')
         }
+    }
+
+    /**
+     * Updates the form values for video, trailer, or subtitle
+     *
+     * @param {Object} file - File object
+     * @param {string} url - URL of the file
+     */
+    const updateFormValues = (file, url) => {
+        form.setFieldsValue({
+            [formName]: file,
+            [urlKey]: url
+        })
     }
 
     const handleUploadVideo = ({ file, onSuccess, onError, onProgress }) => {
@@ -177,9 +177,16 @@ const EpisodeVideoTab = ({
                 // Set the fileDownloadUri to the form field
                 const { success, data } = response
                 if (success) {
-                    form.setFieldsValue({
-                        [urlKey]: data.fileDownloadUri
-                    })
+                    // Update the file with the server response
+                    const updatedFile = {
+                        ...videoFile,
+                        fileId: data.id,
+                        format: data.fileExtension,
+                        url: data.fileDownloadUri,
+                        response: data
+                    }
+                    setVideoFile(updatedFile)
+                    updateFormValues(updatedFile, data.fileDownloadUri)
                 }
                 onSuccess(response, file)
             })
@@ -191,7 +198,6 @@ const EpisodeVideoTab = ({
         return {
             abort() {
                 console.log('Upload aborted')
-                // You might want to cancel the upload request here if possible
             }
         }
     }
@@ -203,9 +209,10 @@ const EpisodeVideoTab = ({
                     <Upload
                         accept="video/*"
                         listType="picture"
-                        defaultFileList={videoFiles}
+                        fileList={videoFile ? [videoFile] : []}
                         onChange={handleChange}
                         onRemove={handleRemove}
+                        maxCount={1}
                         customRequest={(options) => handleUploadVideo(options)}
                     >
                         <Button type="primary" icon={<UploadOutlined />}>
@@ -214,8 +221,8 @@ const EpisodeVideoTab = ({
                     </Upload>
                 </Form.Item>
                 <div style={{ marginTop: 16 }}>
-                    {videoFiles.length > 0 && videoFiles[0]?.url ? (
-                        videoFiles[0].isYoutube ? (
+                    {videoFile?.url ? (
+                        videoFile.isYoutube ? (
                             <div
                                 style={{
                                     width: '100%',
@@ -228,7 +235,7 @@ const EpisodeVideoTab = ({
                                 <iframe
                                     width="100%"
                                     height="100%"
-                                    src={`https://www.youtube.com/embed/${getYoutubeId(videoFiles[0].url)}`}
+                                    src={`https://www.youtube.com/embed/${getYoutubeId(videoFile.url)}`}
                                     frameBorder="0"
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                     allowFullScreen
@@ -237,8 +244,8 @@ const EpisodeVideoTab = ({
                             </div>
                         ) : (
                             <video
-                                key={videoFiles[0].uid}
-                                src={videoFiles[0].url}
+                                key={videoFile.uid}
+                                src={videoFile.url}
                                 controls
                                 style={{
                                     width: '100%',

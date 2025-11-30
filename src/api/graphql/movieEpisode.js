@@ -16,6 +16,9 @@ export const GET_MOVIE_EPISODES = gql`
                 metadata
                 assets {
                     id
+                    fileId
+                    name
+                    format
                     url
                     assetType
                     drm
@@ -45,6 +48,8 @@ export const UPDATE_MOVIE_EPISODE = gql`
             metadata
             assets {
                 id
+                name
+                format
                 url
                 assetType
                 drm

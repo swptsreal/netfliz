@@ -23,42 +23,60 @@ const UploadPoster = ({
     maxSizeMB = 2,
     acceptTypes = ['image/jpeg', 'image/png']
 }) => {
-    const [fileList, setFileList] = useState([])
+    const [file, setFile] = useState(null)
     const [uploading, setUploading] = useState(false)
     const [previewOpen, setPreviewOpen] = useState(false)
     const [previewImage, setPreviewImage] = useState('')
 
     useEffect(() => {
         if (previewUrl) {
-            setFileList([
-                {
-                    uid: '-1',
-                    name: 'Poster',
-                    status: 'done',
-                    url: previewUrl
-                }
-            ])
+            setFile({
+                uid: '-1',
+                name: 'Poster',
+                status: 'done',
+                url: previewUrl
+            })
         }
     }, [previewUrl])
 
-    const handlePreview = useCallback((file) => {
-        if (!file.url && !file.preview) {
+    const handlePreview = useCallback(() => {
+        if (!file?.url && !file?.preview) {
             file.preview = getBase64(file.originFileObj)
         }
-        setPreviewImage(file.url || file.preview)
+        setPreviewImage(file?.url || file?.preview || '')
         setPreviewOpen(true)
-    }, [])
+    }, [file])
 
-    const handleChange = useCallback(({ file, fileList: newFileList }) => {
-        // Update file list with current status
-        const updatedFileList = newFileList.map((item) => ({
-            ...item,
-            status: item.uid === file.uid ? file.status : item.status,
-            url: item.response?.url || item.url
-        }))
+    const handleChange = useCallback(
+        ({ file: currentFile, fileList: newFileList }) => {
+            if (!newFileList || newFileList.length === 0) {
+                // Clean up the old file URL if it exists
+                if (file?.originFileObj && file?.url) {
+                    URL.revokeObjectURL(file.url)
+                }
+                setFile(null)
+                return
+            }
 
-        setFileList(updatedFileList)
-    }, [])
+            // Only keep the latest file
+            const newFile = newFileList[newFileList.length - 1]
+
+            // If it's a new file, create an object URL for preview
+            if (newFile.originFileObj) {
+                newFile.url = URL.createObjectURL(newFile.originFileObj)
+            } else if (newFile.response) {
+                newFile.url = newFile.response.url
+            }
+
+            // Clean up the old file URL if it exists
+            if (file?.originFileObj && file?.url) {
+                URL.revokeObjectURL(file.url)
+            }
+
+            setFile(newFile)
+        },
+        [file]
+    )
 
     const handleBeforeUpload = useCallback(
         (file) => {
@@ -80,18 +98,26 @@ const UploadPoster = ({
     )
 
     const handleUpload = useCallback(
-        async (file) => {
-            if (!file?.file) return
+        async (uploadFile) => {
+            if (!uploadFile?.file) return
 
             const formData = new FormData()
-            formData.append('file', file.file)
+            formData.append('file', uploadFile.file)
 
             try {
                 setUploading(true)
                 const data = await onUpload(formData)
 
                 if (data?.fileDownloadUri) {
-                    file.onSuccess(data, file.file)
+                    // Update the file with the server response
+                    const updatedFile = {
+                        ...file,
+                        id: data.id,
+                        url: data.fileDownloadUri,
+                        response: data
+                    }
+                    setFile(updatedFile)
+                    uploadFile.onSuccess(data, uploadFile.file)
                     return data
                 }
 
@@ -101,16 +127,14 @@ const UploadPoster = ({
                 message.error(
                     error?.response?.data?.message || 'Tải lên thất bại'
                 )
-                file.onError(error)
+                uploadFile.onError(error)
                 // Remove the failed file
-                setFileList((prev) =>
-                    prev.filter((item) => item.uid !== file.file.uid)
-                )
+                setFile(null)
             } finally {
                 setUploading(false)
             }
         },
-        [onUpload]
+        [file, onUpload]
     )
 
     return (
@@ -119,14 +143,15 @@ const UploadPoster = ({
                 <Upload
                     customRequest={handleUpload}
                     listType="picture-card"
-                    fileList={fileList}
+                    fileList={file ? [file] : []}
                     onChange={handleChange}
                     beforeUpload={handleBeforeUpload}
                     onPreview={handlePreview}
                     accept={acceptTypes.join(',')}
                     disabled={uploading}
+                    maxCount={1}
                 >
-                    {fileList.length >= 1 ? null : (
+                    {!file && (
                         <div>
                             {uploading ? <LoadingOutlined /> : <PlusOutlined />}
                             <div style={{ marginTop: 8 }}>Tải lên</div>

@@ -2,8 +2,37 @@ import { Button, Col, Form, Input, message, Row, Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { uploadAsset } from '../../../../api/uploadFile/api'
 
-const EpisodeSubtitleTab = ({ form, subtitleFiles, setSubtitleFiles }) => {
-    const handleUploadSubtitle = ({ file, onSuccess, onError, onProgress }) => {
+const EpisodeSubtitleTab = ({ form, subtitleFile, setSubtitleFile }) => {
+    const handleChange = ({ file, fileList }) => {
+        if (!fileList || fileList.length === 0) {
+            handleRemove()
+            return
+        }
+
+        // Only keep the latest file
+        const newFile = fileList[fileList.length - 1]
+
+        // If it's a new file (not yet uploaded), create an object URL for preview if needed
+        if (newFile.originFileObj) {
+            // For text-based subtitle files, we might not need a preview URL
+            // But we'll store the file reference
+            newFile.url = URL.createObjectURL(newFile.originFileObj)
+        }
+
+        // Clean up the old file URL if it exists
+        if (subtitleFile?.originFileObj && subtitleFile?.url) {
+            URL.revokeObjectURL(subtitleFile.url)
+        }
+
+        setSubtitleFile(newFile)
+    }
+
+    const handleUploadSubtitle = async ({
+        file,
+        onSuccess,
+        onError,
+        onProgress
+    }) => {
         const validTypes = ['.srt', '.vtt', '.ass']
         if (!validTypes.some((ext) => file.name.toLowerCase().endsWith(ext))) {
             message.error(
@@ -29,31 +58,46 @@ const EpisodeSubtitleTab = ({ form, subtitleFiles, setSubtitleFiles }) => {
         formData.append('file', file)
         formData.append('type', 'subtitle')
 
-        uploadAsset(formData, {
-            onUploadProgress: (progressEvent) => {
-                const percentCompleted = Math.round(
-                    (progressEvent.loaded * 100) / (progressEvent.total || 1)
-                )
-                onProgress({ percent: percentCompleted }, file)
-            }
-        })
-            .then((response) => {
-                const { success, data } = response
-                if (success && data?.fileDownloadUri) {
-                    form.setFieldsValue({
-                        sUrl: data.fileDownloadUri
-                    })
-                    message.success('Tải lên phụ đề thành công')
-                    onSuccess(response, file)
-                } else {
-                    throw new Error('Không thể tải lên phụ đề')
+        try {
+            const response = await uploadAsset(formData, {
+                onUploadProgress: (progressEvent) => {
+                    const percentCompleted = Math.round(
+                        (progressEvent.loaded * 100) /
+                            (progressEvent.total || 1)
+                    )
+                    onProgress({ percent: percentCompleted }, file)
                 }
             })
-            .catch((error) => {
-                console.error('Upload error:', error)
-                message.error(error?.message || 'Lỗi khi tải lên phụ đề')
-                onError(error)
-            })
+
+            const { success, data } = response
+            if (success && data?.fileDownloadUri) {
+                // Update the file with the server response
+                const updatedFile = {
+                    ...subtitleFile,
+                    fileId: data.id,
+                    format: data.fileExtension,
+                    url: data.fileDownloadUri,
+                    response: data
+                }
+
+                setSubtitleFile(updatedFile)
+                form.setFieldsValue({
+                    sUrl: data.fileDownloadUri,
+                    subtitles: updatedFile
+                })
+
+                console.log('form after upload', form.getFieldsValue())
+
+                message.success('Tải lên phụ đề thành công')
+                onSuccess(response, file)
+            } else {
+                throw new Error('Không thể tải lên phụ đề')
+            }
+        } catch (error) {
+            console.error('Upload error:', error)
+            message.error(error?.message || 'Lỗi khi tải lên phụ đề')
+            onError(error)
+        }
 
         return {
             abort() {
@@ -62,16 +106,18 @@ const EpisodeSubtitleTab = ({ form, subtitleFiles, setSubtitleFiles }) => {
         }
     }
 
-    const handleRemove = (file) => {
-        const updatedFiles = subtitleFiles.filter((f) => f.uid !== file.uid)
-        setSubtitleFiles(updatedFiles)
-        if (updatedFiles.length === 0) {
-            form.setFieldsValue({
-                sUrl: '',
-                sDrm: '',
-                sRendition: ''
-            })
+    const handleRemove = () => {
+        // Clean up the file URL if it exists
+        if (subtitleFile?.originFileObj && subtitleFile?.url) {
+            URL.revokeObjectURL(subtitleFile.url)
         }
+
+        setSubtitleFile(null)
+        form.setFieldsValue({
+            sUrl: '',
+            sDrm: '',
+            sRendition: ''
+        })
     }
 
     return (
@@ -80,8 +126,9 @@ const EpisodeSubtitleTab = ({ form, subtitleFiles, setSubtitleFiles }) => {
                 <Form.Item name="subtitles" label="">
                     <Upload
                         accept=".srt,.vtt,.ass"
-                        fileList={subtitleFiles}
+                        fileList={subtitleFile ? [subtitleFile] : []}
                         customRequest={handleUploadSubtitle}
+                        onChange={handleChange}
                         onRemove={handleRemove}
                         maxCount={1}
                     >
