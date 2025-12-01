@@ -2,7 +2,7 @@ import { Button, Col, Form, Input, Row, Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { useState } from 'react'
 import { getYoutubeId, isYoutubeUrl } from '../../../../utils'
-import { uploadAsset } from '../../../../api/uploadFile/api'
+import { uploadMovie } from '../../../../api/uploadFile/api'
 
 const EpisodeVideoTab = ({
     form,
@@ -163,9 +163,9 @@ const EpisodeVideoTab = ({
         formData.append('file', file)
 
         // Add additional data if needed
-        formData.append('type', isTrailer ? 'trailer' : 'video')
+        formData.append('type', isTrailer ? 'trailers' : 'movies')
 
-        uploadAsset(formData, {
+        uploadMovie(formData, {
             onUploadProgress: (progressEvent) => {
                 const percentCompleted = Math.round(
                     (progressEvent.loaded * 100) / (progressEvent.total || 1)

@@ -14,3 +14,8 @@ export async function uploadAsset(formData) {
     const response = await Netfliz_file.post('/upload-asset', formData)
     return response?.data || {}
 }
+
+export async function uploadMovie(formData) {
+    const response = await Netfliz_file.post('/upload-movie', formData)
+    return response?.data || {}
+}

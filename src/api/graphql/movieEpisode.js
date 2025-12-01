@@ -26,6 +26,9 @@ export const GET_MOVIE_EPISODES = gql`
                 }
                 posters {
                     id
+                    fileId
+                    name
+                    format
                     type
                     url
                 }

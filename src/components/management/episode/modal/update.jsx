@@ -82,11 +82,11 @@ const UpdateEpisodeModal = () => {
     const onCancel = () => {
         setFormMode(FORM_KEYS.NONE)
         setFormData({})
+        setVideoFile({})
+        setTrailerFile({})
+        setSubtitleFile({})
         form.resetFields()
     }
-
-    console.log('formValues', form.getFieldsValue(), formData)
-    console.log('videoFile', videoFile)
 
     const tabItems = [
         {
