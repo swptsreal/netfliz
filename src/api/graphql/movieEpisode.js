@@ -1,0 +1,63 @@
+import { gql } from '@apollo/client'
+
+export const GET_MOVIE_EPISODES = gql`
+    query GetMovieEpisodes($movieId: ID!, $page: Int, $pageSize: Int) {
+        getMovieEpisodes(movieId: $movieId, page: $page, pageSize: $pageSize) {
+            page
+            pageSize
+            total
+            totalPages
+            items {
+                id
+                episodeNumber
+                name
+                description
+                runtime
+                metadata
+                assets {
+                    id
+                    fileId
+                    name
+                    format
+                    url
+                    assetType
+                    drm
+                    renditions
+                }
+                posters {
+                    id
+                    fileId
+                    name
+                    format
+                    type
+                    url
+                }
+            }
+        }
+    }
+`
+
+export const UPDATE_MOVIE_EPISODE = gql`
+    mutation UpdateMovieEpisode(
+        $movieId: ID!
+        $movieEpisode: MovieEpisodeInput!
+    ) {
+        updateMovieEpisode(movieId: $movieId, movieEpisode: $movieEpisode) {
+            id
+            episodeNumber
+            name
+            description
+            runtime
+            metadata
+            assets {
+                id
+                name
+                format
+                url
+                assetType
+                drm
+                renditions
+            }
+        }
+    }
+`

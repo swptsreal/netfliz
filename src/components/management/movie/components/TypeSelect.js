@@ -1,9 +1,9 @@
 import { Form, Select } from 'antd'
 import React from 'react'
-import { useMovieContext } from '../../../../context/management/movieContext'
+import { useMovieManagementContext } from '../../../../context/management/movieManagementContext'
 
 export const TypeSelect = ({ value }) => {
-    const { movieType } = useMovieContext()
+    const { movieType } = useMovieManagementContext()
 
     const options = movieType?.map((type) => ({
         value: type?.value,
@@ -20,12 +20,7 @@ export const TypeSelect = ({ value }) => {
                 }
             ]}
         >
-            <Select
-                mode="multiple"
-                placeholder="Loại phim"
-                value={value}
-                options={options}
-            />
+            <Select placeholder="Loại phim" value={value} options={options} />
         </Form.Item>
     )
 }

@@ -1,9 +1,10 @@
 import { Button, Space } from 'antd'
-import { DeleteTwoTone, EditTwoTone } from '@ant-design/icons'
+import { BarsOutlined, DeleteTwoTone, EditTwoTone } from '@ant-design/icons'
 import { FORM_KEYS } from '../../../../constants/formKeys'
 import React from 'react'
 import { isArray } from 'lodash'
 import { IMAGE_TYPE } from '../../../../constants/imageType'
+import { MOVIE_KEYS } from '../../../../constants/movieKeys'
 
 const findPoster = (images) => {
     if (!images || !isArray(images)) return ''
@@ -20,7 +21,7 @@ export const movieMapper = (data, changeEditModalState, setModalMode) => {
             poster: findPoster(item?.images),
             genre: item.genre.join(', '),
             actions: (
-                <Space size="middle">
+                <Space size="small">
                     <Button
                         icon={<EditTwoTone />}
                         onClick={() => {
@@ -35,6 +36,14 @@ export const movieMapper = (data, changeEditModalState, setModalMode) => {
                             changeEditModalState(item)
                         }}
                     />
+                    {item.type === MOVIE_KEYS.TYPE.SERIES && (
+                        <Button
+                            icon={<BarsOutlined />}
+                            onClick={() => {
+                                window.location.href = `/management/episode/table?movieId=${item?.id}`
+                            }}
+                        />
+                    )}
                 </Space>
             )
         }

@@ -77,8 +77,31 @@ const UploadImages = ({ form, title, type, maxCount }) => {
         )
     }
 
+    const validateFile = (file) => {
+        const isImage = file.type.startsWith('image/')
+        if (!isImage) {
+            message.error('You can only upload image files!')
+            return false
+        }
+
+        const isLt2M = file.size / 1024 / 1024 < 2
+        if (!isLt2M) {
+            message.error('Image must be smaller than 2MB!')
+            return false
+        }
+
+        return true
+    }
+
     const handleUpload = async (file) => {
         if (!file?.file) return
+
+        // Validate file before upload
+        if (!validateFile(file.file)) {
+            // Remove the invalid file from fileList
+            setFileList(fileList.filter((item) => item.uid !== file.file.uid))
+            return
+        }
 
         const formData = new FormData()
         formData.append('file', file?.file)
@@ -101,7 +124,11 @@ const UploadImages = ({ form, title, type, maxCount }) => {
             })
             .catch((err) => {
                 console.log('err', err)
-                message.error(err?.response?.data?.message)
+                message.error(err?.response?.data?.message || 'Upload failed')
+                // Remove the failed upload from fileList
+                setFileList(
+                    fileList.filter((file) => file.status !== 'uploading')
+                )
             })
     }
 
@@ -114,7 +141,11 @@ const UploadImages = ({ form, title, type, maxCount }) => {
             })
             .catch((err) => {
                 console.log('err', err)
-                message.error(err?.response?.data?.message)
+                message.error(err?.response?.data?.message || 'Upload failed')
+                // Remove the failed upload from fileList
+                setFileList(
+                    fileList.filter((file) => file.status !== 'uploading')
+                )
             })
     }
 
@@ -168,8 +199,6 @@ const UploadImages = ({ form, title, type, maxCount }) => {
         setFileListData()
     }
 
-    console.log(formName, images)
-
     const uploadButton = (
         <button
             style={{
@@ -192,7 +221,6 @@ const UploadImages = ({ form, title, type, maxCount }) => {
     return (
         <div>
             <Form.Item name={formName}>
-                {/*<Spin spinning={uploading}>*/}
                 <ImgCrop rotationSlider quality={1} aspect={ratio}>
                     <Upload
                         customRequest={(file) => handleUpload(file)}
@@ -204,7 +232,6 @@ const UploadImages = ({ form, title, type, maxCount }) => {
                         {fileList.length >= maxCount ? null : uploadButton}
                     </Upload>
                 </ImgCrop>
-                {/*</Spin>*/}
                 <Text type="secondary">{title}</Text>
             </Form.Item>
             {previewImage && (

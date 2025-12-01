@@ -1,12 +1,10 @@
 import React, { useRef, useState } from 'react'
 import ReactPlayer from 'react-player'
-import { useBrowseContext } from '../../context/browseContext'
 import { AMAZON_S3_BUCKET } from '../../config/Url'
 import Control from './control/control'
 import { formatTime } from './control/utils'
 
-const MoviePlayer = () => {
-    const { playerRef } = useBrowseContext()
+const MoviePlayer = ({ ref, fullScreen = false }) => {
     const [videoState, setVideoState] = useState({
         playing: true,
         muted: false,
@@ -96,15 +94,17 @@ const MoviePlayer = () => {
         setVideoState({ ...videoState, buffer: false })
     }
 
+    const style = fullScreen
+        ? {
+              width: '100vw',
+              height: '100vh'
+          }
+        : {
+              width: '100%'
+          }
+
     return (
-        <div
-            className="absolute top-[63px] z-40"
-            style={{
-                width: 'calc(100vw - 20px)',
-                height: 'calc(100vh - 64px)'
-            }}
-            ref={playerRef}
-        >
+        <div className="absolute top-[63px] z-40" style={style} ref={ref}>
             <div className={'player-wrapper'}>
                 <ReactPlayer
                     ref={videoPlayerRef}

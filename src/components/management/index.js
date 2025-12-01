@@ -7,9 +7,7 @@ import {
     UserOutlined
 } from '@ant-design/icons'
 import { Layout, Menu, theme } from 'antd'
-import MovieManagement from './movie'
-import Home from './home'
-import UserManagement from './user'
+import { Outlet, useNavigate } from 'react-router-dom'
 
 const { Header, Content, Footer, Sider } = Layout
 
@@ -24,43 +22,21 @@ function getItem(label, key, icon, children) {
 
 const items = [
     getItem('Home', '1', <PieChartOutlined />),
-    getItem('Movie', 'sub1', <DesktopOutlined />, [
-        getItem('Management', '2'),
-        getItem('Statistic', '3')
+    getItem('Movie', 'movie', <DesktopOutlined />, [
+        getItem('Phim', 'movie-table'),
+        getItem('Phim bộ', 'episode-table'),
+        getItem('Thống kê', 'movie-statistic')
     ]),
-    getItem('User', 'sub2', <UserOutlined />, [
-        getItem('Management', '4'),
-        getItem('Statistic', '5')
+    getItem('User', 'user', <UserOutlined />, [
+        getItem('Người dùng', 'user-table'),
+        getItem('Thống kê', 'user-statistic')
     ]),
-    getItem('Team', 'sub3', <TeamOutlined />, [
+    getItem('Team', 'team', <TeamOutlined />, [
         getItem('Team 1', '6'),
         getItem('Team 2', '7')
     ]),
     getItem('Files', '8', <FileOutlined />)
 ]
-
-const renderContent = (key) => {
-    switch (key) {
-        case '1':
-            return <Home />
-        case '2':
-            return <MovieManagement />
-        case '3':
-            return <div>Tom</div>
-        case '4':
-            return <UserManagement />
-        case '5':
-            return <div>Alex</div>
-        case '6':
-            return <div>Team 1</div>
-        case '7':
-            return <div>Team 2</div>
-        case '9':
-            return <div>Files</div>
-        default:
-            return <div>Option 1</div>
-    }
-}
 
 const AdminHome = () => {
     const [collapsed, setCollapsed] = useState(false)
@@ -69,9 +45,12 @@ const AdminHome = () => {
         token: { colorBgContainer, borderRadiusLG }
     } = theme.useToken()
 
+    const navigate = useNavigate()
+
     function onSelect({ item, key, keyPath, selectedKeys, domEvent }) {
-        console.log({ item, key, keyPath, selectedKeys, domEvent })
         setSelectedKeys([key])
+        const path = keyPath[0]?.split('-') || []
+        navigate(path.join('/'))
     }
 
     return (
@@ -87,7 +66,6 @@ const AdminHome = () => {
             >
                 <div className="demo-logo-vertical" />
                 <Menu
-                    theme="light"
                     defaultSelectedKeys={['1']}
                     mode="inline"
                     items={items}
@@ -123,7 +101,7 @@ const AdminHome = () => {
                             borderRadius: borderRadiusLG
                         }}
                     >
-                        {renderContent(selectedKeys[0])}
+                        <Outlet />
                     </div>
                 </Content>
                 {/*<Footer*/}
