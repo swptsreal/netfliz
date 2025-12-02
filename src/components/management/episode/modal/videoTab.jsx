@@ -1,5 +1,5 @@
-import { Button, Col, Form, Input, Row, Upload } from 'antd'
-import { UploadOutlined } from '@ant-design/icons'
+import { Button, Col, Form, Input, Row, Tooltip, Upload } from 'antd'
+import { QuestionCircleOutlined, UploadOutlined } from '@ant-design/icons'
 import { useState } from 'react'
 import { getYoutubeId, isYoutubeUrl } from '../../../../utils'
 import { uploadMovie } from '../../../../api/uploadFile/api'
@@ -11,6 +11,7 @@ const EpisodeVideoTab = ({
     isTrailer = false
 }) => {
     const [currentVideoUrl, setCurrentVideoUrl] = useState('')
+    const [uploading, setUploading] = useState(false)
     const formName = isTrailer ? 'trailer' : 'video'
     const itemName = formName[0]
     const urlKey = `${itemName}Url`
@@ -122,6 +123,7 @@ const EpisodeVideoTab = ({
         // Clear the video file
         setVideoFile(null)
         updateFormValues(undefined, '')
+        removeDRM()
     }
 
     const handleUrlChange = (value) => {
@@ -158,12 +160,18 @@ const EpisodeVideoTab = ({
         })
     }
 
+    const removeDRM = () => {
+        form.setFieldsValue({
+            [drmKey]: '',
+            [renditionKey]: ''
+        })
+    }
+
     const handleUploadVideo = ({ file, onSuccess, onError, onProgress }) => {
         const formData = new FormData()
         formData.append('file', file)
-
-        // Add additional data if needed
         formData.append('type', isTrailer ? 'trailers' : 'movies')
+        setUploading(true)
 
         uploadMovie(formData, {
             onUploadProgress: (progressEvent) => {
@@ -187,12 +195,14 @@ const EpisodeVideoTab = ({
                     }
                     setVideoFile(updatedFile)
                     updateFormValues(updatedFile, data.fileDownloadUri)
+                    onSuccess(response, file)
                 }
-                onSuccess(response, file)
+                setUploading(false)
             })
             .catch((error) => {
                 console.error('Upload error:', error)
                 onError(error)
+                setUploading(false)
             })
 
         return {
@@ -201,6 +211,15 @@ const EpisodeVideoTab = ({
             }
         }
     }
+
+    const urlLabel = (
+        <span>
+            Url{' '}
+            <Tooltip title="Hỗ trợ video youtube">
+                <QuestionCircleOutlined />
+            </Tooltip>
+        </span>
+    )
 
     return (
         <Row gutter={[16, 16]}>
@@ -277,18 +296,19 @@ const EpisodeVideoTab = ({
                 </div>
             </Col>
             <Col span={12}>
-                <Form.Item name={urlKey} label="Url">
+                <Form.Item name={urlKey} label={urlLabel}>
                     <Input
                         placeholder="Nhập url hoặc tải lên để lấy url"
                         onChange={(e) => handleUrlChange(e.target.value)}
                         value={currentVideoUrl}
+                        disabled={uploading}
                     />
                 </Form.Item>
                 <Form.Item name={drmKey} label="DRM">
-                    <Input.TextArea />
+                    <Input.TextArea placeholder="Thông tin DRM (nếu có)" />
                 </Form.Item>
-                <Form.Item name={renditionKey} label="Rendition">
-                    <Input.TextArea />
+                <Form.Item name={renditionKey} label="Thông số kỹ thuật">
+                    <Input.TextArea placeholder="Thông số kỹ thuật (nếu có)" />
                 </Form.Item>
             </Col>
         </Row>

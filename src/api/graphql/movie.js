@@ -151,12 +151,22 @@ export const GET_MOVIES_BY_FILTER = gql`
                 imdbVotes
                 type
                 response
+                categories
                 images {
                     id
                     type
                     url
                 }
-                categories
+                assets {
+                    id
+                    fileId
+                    name
+                    format
+                    url
+                    assetType
+                    drm
+                    renditions
+                }
             }
         }
     }

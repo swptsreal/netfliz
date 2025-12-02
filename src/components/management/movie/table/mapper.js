@@ -5,6 +5,8 @@ import React from 'react'
 import { isArray } from 'lodash'
 import { IMAGE_TYPE } from '../../../../constants/imageType'
 import { MOVIE_KEYS } from '../../../../constants/movieKeys'
+import dayjs from 'dayjs'
+import { mapAssets } from '../../components/mapper'
 
 const findPoster = (images) => {
     if (!images || !isArray(images)) return ''
@@ -48,4 +50,32 @@ export const movieMapper = (data, changeEditModalState, setModalMode) => {
             )
         }
     })
+}
+
+export const mapMovieUpdate = (values, id, released) => {
+    const images = [...values?.posters, ...values?.gallery]
+
+    return {
+        id: id,
+        title: values?.title,
+        plot: values?.plot,
+        rated: values?.rated,
+        genre: values?.genre,
+        country: values?.country,
+        languages: values?.languages,
+        runtime: values?.runtime,
+        type: values?.type,
+        director: values?.director,
+        writer: values?.writer,
+        actors: values?.actors,
+        imdbRating: values?.imdbRating,
+        response: true,
+        year: Number(dayjs(released).format('YYYY')),
+        released: dayjs(released).format('YYYY-MM-DD'),
+        nfFileId: Number(values?.nfFileId),
+        metaScore: Number(values?.metaScore),
+        imdbVotes: Number(values?.imdbVotes),
+        images,
+        assets: mapAssets(values)
+    }
 }

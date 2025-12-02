@@ -37,6 +37,15 @@ export const GET_MOVIE_EPISODES = gql`
     }
 `
 
+export const SUGGEST_EPISODE_NUMBER = gql`
+    query SuggestEpisodeNumber($movieId: ID!) {
+        suggestEpisodeNumber(movieId: $movieId) {
+            episodeNumber
+            episodeOrder
+        }
+    }
+`
+
 export const UPDATE_MOVIE_EPISODE = gql`
     mutation UpdateMovieEpisode(
         $movieId: ID!
