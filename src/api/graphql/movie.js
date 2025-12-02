@@ -34,7 +34,6 @@ export const GET_MOVIES = gql`
                 country
                 awards
                 poster
-                nfFileId
                 metaScore
                 imdbRating
                 imdbVotes
@@ -71,7 +70,6 @@ export const GET_MOVIE_BY_CATEGORY = gql`
                 country
                 awards
                 poster
-                nfFileId
                 metaScore
                 imdbRating
                 imdbVotes
@@ -104,7 +102,6 @@ export const GET_MOVIES_BY_GENRES = gql`
                 country
                 awards
                 poster
-                nfFileId
                 metaScore
                 imdbRating
                 imdbVotes
@@ -145,7 +142,6 @@ export const GET_MOVIES_BY_FILTER = gql`
                 country
                 awards
                 poster
-                nfFileId
                 metaScore
                 imdbRating
                 imdbVotes
@@ -191,7 +187,6 @@ export const GET_MOVIE_BY_ID = gql`
             country
             awards
             poster
-            nfFileId
             metaScore
             imdbRating
             imdbVotes
@@ -259,7 +254,6 @@ export const CREATE_LIST_MOVIE = gql`
             languages
             country
             awards
-            nfFileId
             metaScore
             imdbRating
             imdbVotes

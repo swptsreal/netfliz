@@ -11,7 +11,7 @@ import { uploadGallery } from '../../../../api/uploadFile/api'
 import { IMAGE_TYPE } from '../../../../constants/imageType'
 import { useMutation } from '@apollo/client'
 import { UPDATE_MOVIE_EPISODE } from '../../../../api/graphql/movieEpisode'
-import { mapAssets, mapPoster } from '../../components/mapper'
+import { mapEpisodeUpdate } from '../table/mapper'
 
 const UpdateEpisodeModal = () => {
     const {
@@ -120,18 +120,6 @@ const UpdateEpisodeModal = () => {
         },
         {
             key: '2',
-            label: 'Trailer',
-            children: (
-                <EpisodeVideoTab
-                    form={form}
-                    videoFile={trailerFile}
-                    setVideoFile={setTrailerFile}
-                    isTrailer={true}
-                />
-            )
-        },
-        {
-            key: '3',
             label: 'Phụ đề',
             children: (
                 <EpisodeSubtitleTab
@@ -180,17 +168,7 @@ const UpdateEpisodeModal = () => {
     }
 
     const handleUpdateEpisode = (values) => {
-        const episode = {
-            id: formData?.id,
-            name: values.name,
-            description: values.description,
-            episodeNumber: values.episodeNumber,
-            episodeOrder: values.episodeOrder,
-            runtime: values.runtime,
-            metadata: values.metadata,
-            assets: mapAssets(values),
-            posters: mapPoster(values)
-        }
+        const episode = mapEpisodeUpdate(values, formData?.id)
 
         updateEpisode({
             variables: {

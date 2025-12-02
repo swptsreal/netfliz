@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Button, Col, DatePicker, Flex, Form, Input, Modal, Row, Tabs, Tooltip } from 'antd'
+import { Button, Col, DatePicker, Flex, Form, Input, message, Modal, Row, Tabs, Tooltip } from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import dayjs from 'dayjs'
 import { CREATE_MOVIE, UPDATE_MOVIE } from '../../../../api/graphql/movie'
@@ -17,11 +17,13 @@ import { stripTypename } from '@apollo/client/utilities'
 import EpisodeVideoTab from '../../episode/modal/videoTab'
 import EpisodeSubtitleTab from '../../episode/modal/subtitleTab'
 import { MOVIE_KEYS } from '../../../../constants/movieKeys'
-import { mapMovieUpdate } from '../table/mapper'
+import { mapMovieFormValues, mapMovieUpdate } from '../table/mapper'
+import { isYoutubeUrl } from '../../../../utils'
 
 const UpdateMovieModal = () => {
     const {
         modalMode,
+        setModalMode,
         openEditModal,
         changeEditModalState,
         currentMovie,
@@ -46,32 +48,30 @@ const UpdateMovieModal = () => {
         useMutation(UPDATE_MOVIE)
 
     const delayUpdate = debounce((values) => {
+        console.log('values', values)
         const movieUpdate = mapMovieUpdate(values, currentMovie?.id, released)
-
-        console.log('updated', movieUpdate)
-
-        // if (modalMode === FORM_KEYS.UPDATE) {
-        //     updateMove({
-        //         variables: {
-        //             id: currentMovie?.id,
-        //             movie: movieUpdate
-        //         }
-        //     }).then((r) => {
-        //         changeEditModalState({})
-        //         message.success('Movie updated successfully').then((r) => r)
-        //         refetchMovies()
-        //     })
-        // } else {
-        //     createMovie({
-        //         variables: {
-        //             movie: movieUpdate
-        //         }
-        //     }).then((r) => {
-        //         changeEditModalState({})
-        //         message.success('Movie created successfully').then((r) => r)
-        //         refetchMovies()
-        //     })
-        // }
+        if (modalMode === FORM_KEYS.UPDATE) {
+            updateMove({
+                variables: {
+                    id: currentMovie?.id,
+                    movie: movieUpdate
+                }
+            }).then((r) => {
+                changeEditModalState({})
+                message.success('Movie updated successfully').then((r) => r)
+                refetchMovies()
+            })
+        } else {
+            createMovie({
+                variables: {
+                    movie: movieUpdate
+                }
+            }).then((r) => {
+                changeEditModalState({})
+                message.success('Movie created successfully').then((r) => r)
+                refetchMovies()
+            })
+        }
     }, 500)
 
     const onFinish = (values) => {
@@ -81,34 +81,63 @@ const UpdateMovieModal = () => {
 
     const onClear = () => {
         form.resetFields()
+        changeEditModalState({})
+        setVideoFile({})
+        setTrailerFile({})
+        setSubtitleFile({})
     }
 
     useEffect(() => {
-        if (!currentMovie) return
-        setReleased(dayjs(currentMovie?.released))
-        setMovieType(currentMovie?.movieType)
+        if (currentMovie) {
+            setReleased(dayjs(currentMovie?.released))
+            setMovieType(currentMovie?.movieType)
+            const formValues = mapMovieFormValues(currentMovie)
 
-        // map image to form
-        const posters =
-            currentMovie?.images?.filter(
-                (image) => image?.type !== IMAGE_TYPE.GALLERY
-            ) || []
-        const gallery =
-            currentMovie?.images?.filter(
-                (image) => image?.type === IMAGE_TYPE.GALLERY
-            ) || []
-
-        const formValues = stripTypename({
-            ...currentMovie,
-            posters,
-            gallery
-        })
-
-        form.setFieldsValue(formValues)
+            setFileUpload(formValues)
+            form.setFieldsValue(stripTypename(formValues))
+        }
     }, [currentMovie])
+
+    const setFileUpload = (movie) => {
+        if (movie.video?.url) {
+            setVideoFile({
+                uid: movie.video?.id,
+                name: movie.video?.name,
+                status: 'done',
+                url: movie.video.url,
+                isYoutube: isYoutubeUrl(movie.video.url)
+            })
+        }
+        if (movie.trailer?.url) {
+            setTrailerFile({
+                uid: movie.trailer?.id,
+                name: movie.trailer?.name,
+                status: 'done',
+                url: movie.trailer.url,
+                isYoutube: isYoutubeUrl(movie.trailer.url)
+            })
+        }
+        if (movie.subtitles?.url) {
+            setSubtitleFile({
+                uid: movie.subtitles?.id,
+                name: movie.subtitles?.name,
+                status: 'done',
+                url: movie.subtitles.url
+            })
+        }
+    }
 
     const handleMovieTypeChange = (value) => {
         setMovieType(value)
+    }
+
+    const onCancel = () => {
+        form.resetFields()
+        changeEditModalState({})
+        setModalMode(FORM_KEYS.NONE)
+        setVideoFile({})
+        setTrailerFile({})
+        setSubtitleFile({})
     }
 
     const tabItems = [
@@ -148,16 +177,31 @@ const UpdateMovieModal = () => {
         }
     ]
 
+    const footer = () => (
+        <Flex justify={'space-between'}>
+            <Button type="default" onClick={onClear} icon={<ClearOutlined />}>
+                Xoá
+            </Button>
+            <Button
+                type="primary"
+                htmlType="submit"
+                onClick={() => form.submit()}
+                loading={createLoading || updateLoading}
+            >
+                {modalMode === FORM_KEYS.CREATE ? 'Add' : 'Update'}
+            </Button>
+        </Flex>
+    )
+
     return (
         <Modal
             title={
                 modalMode === FORM_KEYS.CREATE ? 'Add Movie' : 'Update Movie'
             }
             open={openModal}
-            onOk={() => changeEditModalState({})}
-            onCancel={() => changeEditModalState({})}
+            onCancel={onCancel}
             width={1400}
-            footer={null}
+            footer={footer}
         >
             <div
                 className={
@@ -366,21 +410,6 @@ const UpdateMovieModal = () => {
                                 value={currentMovie?.type}
                                 onChange={handleMovieTypeChange}
                             />
-                            <Form.Item
-                                label="Trailer"
-                                name="trailer"
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: 'Trailer is required'
-                                    }
-                                ]}
-                            >
-                                <Input
-                                    placeholder="Trailer"
-                                    value={currentMovie?.trailer}
-                                />
-                            </Form.Item>
                         </Col>
                     </Row>
                     <Row gutter={[16, 16]}>
@@ -392,28 +421,6 @@ const UpdateMovieModal = () => {
                             />
                         </Col>
                     </Row>
-                    <Flex
-                        justify={'space-between'}
-                        className={
-                            'sticky bottom-0 right-0 bg-white w-full mt-4'
-                        }
-                    >
-                        <Button
-                            type="default"
-                            onClick={onClear}
-                            icon={<ClearOutlined />}
-                        >
-                            Xoá
-                        </Button>
-                        <Button
-                            type="primary"
-                            htmlType="submit"
-                            onClick={() => form.submit()}
-                            loading={createLoading || updateLoading}
-                        >
-                            {modalMode === FORM_KEYS.CREATE ? 'Add' : 'Update'}
-                        </Button>
-                    </Flex>
                 </Form>
             </div>
         </Modal>

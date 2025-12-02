@@ -14,7 +14,7 @@ export const mapPoster = (values) => {
 export const mapAssets = (values) => {
     const assets = []
 
-    if (values?.video) {
+    if (values?.video && values?.vUrl) {
         const fileResponse = values?.video?.file?.response?.data
 
         assets.push({
@@ -29,7 +29,7 @@ export const mapAssets = (values) => {
         })
     }
 
-    if (values?.trailer) {
+    if (values?.trailer && values?.tUrl) {
         const fileResponse = values?.trailer?.file?.response?.data
 
         assets.push({
@@ -44,7 +44,7 @@ export const mapAssets = (values) => {
         })
     }
 
-    if (values?.subtitles) {
+    if (values?.subtitles && values?.sUrl) {
         const fileResponse = values?.subtitles?.file?.response?.data
 
         assets.push({
@@ -60,4 +60,33 @@ export const mapAssets = (values) => {
     }
 
     return assets
+}
+
+export const mapFormValues = (data) => {
+    const video = data?.assets?.find(
+        (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.VIDEO
+    )
+    const trailer = data?.assets?.find(
+        (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.TRAILER
+    )
+    const subtitles = data?.assets?.find(
+        (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.SUBTITLE
+    )
+
+    return {
+        ...data,
+        video: video,
+        vUrl: video?.url,
+        vDrm: video?.drm,
+        vRendition: video?.renditions,
+        trailer: trailer,
+        tUrl: trailer?.url,
+        tDrm: trailer?.drm,
+        tRendition: trailer?.renditions,
+        subtitles: subtitles,
+        sUrl: subtitles?.url,
+        sDrm: subtitles?.drm,
+        sRendition: subtitles?.renditions,
+        posters: data?.posters
+    }
 }
