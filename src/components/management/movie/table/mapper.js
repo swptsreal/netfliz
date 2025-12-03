@@ -5,6 +5,8 @@ import React from 'react'
 import { isArray } from 'lodash'
 import { IMAGE_TYPE } from '../../../../constants/imageType'
 import { MOVIE_KEYS } from '../../../../constants/movieKeys'
+import dayjs from 'dayjs'
+import { mapAssets, mapFormValues } from '../../components/mapper'
 
 const findPoster = (images) => {
     if (!images || !isArray(images)) return ''
@@ -47,5 +49,48 @@ export const movieMapper = (data, changeEditModalState, setModalMode) => {
                 </Space>
             )
         }
+    })
+}
+
+export const mapMovieUpdate = (values, id, released) => {
+    const images = [...values?.posters, ...values?.gallery]
+
+    return {
+        id: id,
+        title: values?.title,
+        plot: values?.plot,
+        rated: values?.rated,
+        genre: values?.genre,
+        country: values?.country,
+        languages: values?.languages,
+        runtime: values?.runtime,
+        type: values?.type,
+        director: values?.director,
+        writer: values?.writer,
+        actors: values?.actors,
+        imdbRating: values?.imdbRating,
+        awards: values?.awards,
+        response: true,
+        year: Number(dayjs(released).format('YYYY')),
+        released: dayjs(released).format('YYYY-MM-DD'),
+        metaScore: Number(values?.metaScore),
+        imdbVotes: Number(values?.imdbVotes),
+        assets: mapAssets(values),
+        images
+    }
+}
+
+export const mapMovieFormValues = (movie) => {
+    const posters =
+        movie?.images?.filter((image) => image?.type !== IMAGE_TYPE.GALLERY) ||
+        []
+    const gallery =
+        movie?.images?.filter((image) => image?.type === IMAGE_TYPE.GALLERY) ||
+        []
+
+    return mapFormValues({
+        ...movie,
+        posters,
+        gallery
     })
 }

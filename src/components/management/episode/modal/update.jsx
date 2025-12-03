@@ -11,12 +11,18 @@ import { uploadGallery } from '../../../../api/uploadFile/api'
 import { IMAGE_TYPE } from '../../../../constants/imageType'
 import { useMutation } from '@apollo/client'
 import { UPDATE_MOVIE_EPISODE } from '../../../../api/graphql/movieEpisode'
-import { MOVIE_KEYS } from '../../../../constants/movieKeys'
-import { stripTypename } from '@apollo/client/utilities'
+import { mapEpisodeUpdate } from '../table/mapper'
 
 const UpdateEpisodeModal = () => {
-    const { formMode, setFormMode, formData, setFormData, dataMovie } =
-        useMovieEpisodeContext()
+    const {
+        formMode,
+        setFormMode,
+        formData,
+        setFormData,
+        dataMovie,
+        dataSuggest,
+        refetchSuggest
+    } = useMovieEpisodeContext()
     const [form] = useForm()
     const [videoFile, setVideoFile] = useState({})
     const [trailerFile, setTrailerFile] = useState({})
@@ -27,6 +33,18 @@ const UpdateEpisodeModal = () => {
         const posters = formData?.posters || []
         return posters?.find((poster) => poster.type === IMAGE_TYPE.POSTER)?.url
     }, [formData])
+
+    useEffect(() => {
+        if (formMode === FORM_KEYS.CREATE) {
+            refetchSuggest()
+            if (dataSuggest) {
+                form.setFieldsValue({
+                    episodeNumber: dataSuggest?.episodeNumber,
+                    episodeOrder: dataSuggest?.episodeOrder
+                })
+            }
+        }
+    }, [dataSuggest, formMode])
 
     // Cleanup object URLs when component unmounts or when form data changes
     useEffect(() => {
@@ -102,18 +120,6 @@ const UpdateEpisodeModal = () => {
         },
         {
             key: '2',
-            label: 'Trailer',
-            children: (
-                <EpisodeVideoTab
-                    form={form}
-                    videoFile={trailerFile}
-                    setVideoFile={setTrailerFile}
-                    isTrailer={true}
-                />
-            )
-        },
-        {
-            key: '3',
             label: 'Phụ đề',
             children: (
                 <EpisodeSubtitleTab
@@ -143,8 +149,6 @@ const UpdateEpisodeModal = () => {
                 })
             }
 
-            console.log('from values ', form.getFieldsValue())
-
             return data
         } catch (error) {
             console.error('Upload error:', error)
@@ -164,76 +168,7 @@ const UpdateEpisodeModal = () => {
     }
 
     const handleUpdateEpisode = (values) => {
-        // merge video, trailer, subtitle
-        const assets = []
-        const posters = []
-
-        console.log('form values', values)
-
-        if (values?.video) {
-            const fileResponse = values?.video?.file?.response?.data
-
-            assets.push({
-                id: values?.video?.id,
-                fileId: values?.video?.fileId || fileResponse?.id,
-                name: values?.video?.name || values?.video?.file?.name,
-                format: values?.video?.type || values?.video?.file?.type,
-                url: values?.vUrl,
-                drm: values?.vDrm,
-                renditions: values?.vRendition,
-                assetType: MOVIE_KEYS.ASSET_TYPE.VIDEO
-            })
-        }
-
-        if (values?.trailer) {
-            const fileResponse = values?.trailer?.file?.response?.data
-
-            assets.push({
-                id: values?.trailer?.id,
-                fileId: values?.trailer?.fileId || fileResponse?.id,
-                name: values?.trailer?.name || values?.trailer?.file?.name,
-                format: values?.trailer?.type || values?.trailer?.file?.type,
-                url: values?.tUrl,
-                drm: values?.tDrm,
-                renditions: values?.tRendition,
-                assetType: MOVIE_KEYS.ASSET_TYPE.TRAILER
-            })
-        }
-
-        if (values?.subtitles) {
-            const fileResponse = values?.subtitles?.file?.response?.data
-
-            assets.push({
-                id: values?.subtitles?.id,
-                fileId: values?.subtitles?.fileId || fileResponse?.id,
-                name: values?.subtitles?.name || values?.subtitles?.file?.name,
-                format:
-                    values?.subtitles?.type || values?.subtitles?.file?.type,
-                url: values?.sUrl,
-                drm: values?.sDrm,
-                renditions: values?.sRendition,
-                assetType: MOVIE_KEYS.ASSET_TYPE.SUBTITLE
-            })
-        }
-
-        if (values?.posters) {
-            const strip = values?.posters.map((poster) => stripTypename(poster))
-            posters.push(...strip)
-        }
-
-        const episode = {
-            id: formData?.id,
-            name: values.name,
-            description: values.description,
-            episodeNumber: values.episodeNumber,
-            episodeOrder: values.episodeOrder,
-            runtime: values.runtime,
-            metadata: values.metadata,
-            assets,
-            posters
-        }
-
-        console.log('episode', episode)
+        const episode = mapEpisodeUpdate(values, formData?.id)
 
         updateEpisode({
             variables: {
@@ -248,7 +183,6 @@ const UpdateEpisodeModal = () => {
             })
             .catch((err) => {
                 console.log('Error:', err)
-                message.error(err?.message || 'Cập nhật thất bại')
             })
     }
 

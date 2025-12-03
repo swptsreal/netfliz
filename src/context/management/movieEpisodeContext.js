@@ -1,6 +1,9 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 import { useQuery } from '@apollo/client'
-import { GET_MOVIE_EPISODES } from '../../api/graphql/movieEpisode'
+import {
+    GET_MOVIE_EPISODES,
+    SUGGEST_EPISODE_NUMBER
+} from '../../api/graphql/movieEpisode'
 import { useSearchParams } from 'react-router-dom'
 import { GET_MOVIE_BY_ID } from '../../api/graphql/movie'
 import { FORM_KEYS } from '../../constants/formKeys'
@@ -49,6 +52,17 @@ const MovieEpisodeContextProvider = ({ children }) => {
         skip: !movieId
     })
 
+    const {
+        data: dataSuggest,
+        loading: loadingSuggest,
+        refetch: refetchSuggest
+    } = useQuery(SUGGEST_EPISODE_NUMBER, {
+        variables: {
+            movieId: movieId
+        },
+        skip: !movieId
+    })
+
     const contextValue = useMemo(() => {
         return {
             dataEpisodes: dataEpisodes?.getMovieEpisodes,
@@ -56,6 +70,9 @@ const MovieEpisodeContextProvider = ({ children }) => {
             refetchEpisodes,
             dataMovie: dataMovie?.getMovieById,
             loadingMovie,
+            dataSuggest: dataSuggest?.suggestEpisodeNumber,
+            loadingSuggest,
+            refetchSuggest,
             formMode,
             setFormMode,
             formData,

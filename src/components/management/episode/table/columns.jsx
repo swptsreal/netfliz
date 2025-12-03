@@ -1,24 +1,25 @@
 export const episodeColumns = [
     {
-        title: 'Episode Number',
+        title: 'Số tập',
         dataIndex: 'episodeNumber',
         key: 'episodeNumber',
-        width: '10%'
+        width: '6%'
     },
     {
-        title: 'Name',
+        title: 'Tên',
         dataIndex: 'name',
         key: 'name'
     },
     {
-        title: 'Description',
+        title: 'Mô tả',
         dataIndex: 'description',
         key: 'description'
     },
     {
-        title: 'Runtime',
+        title: 'Thời lượng',
         dataIndex: 'runtime',
-        key: 'runtime'
+        key: 'runtime',
+        width: '8%'
     },
     {
         title: 'Metadata',
@@ -26,7 +27,7 @@ export const episodeColumns = [
         key: 'metadata'
     },
     {
-        title: 'Actions',
+        title: 'Thao tác',
         dataIndex: 'actions',
         key: 'actions'
     }
