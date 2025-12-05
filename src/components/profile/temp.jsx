@@ -1,6 +1,6 @@
 import React from 'react'
 import AdvancedVideoPlayer from '../player/v2/AdvancedVideoPlayer'
-import VideoUploadDemo from '../management/components/progress'
+import VideoUpload from '../management/components/uploader/VideoUpload'
 
 const TempProfile = () => {
     const onTimeUpdate = (time) => {
@@ -19,7 +19,7 @@ const TempProfile = () => {
         <div className="flex flex-col items-center justify-center overflow-auto">
             <p>Trang profile sẽ được cập nhật sau!</p>
             <AdvancedVideoPlayer
-                videoSrc={'https://cdn.swpts.site/stream/movies/5/master.m3u8'}
+                videoSrc={'https://cdn.swpts.site/stream/movies/3/master.m3u8'}
                 movieId={51}
                 movieTitle={'Interstellar'}
                 onTimeUpdate={onTimeUpdate}
@@ -27,7 +27,7 @@ const TempProfile = () => {
                 onError={onError}
             />
 
-            <VideoUploadDemo />
+            <VideoUpload />
         </div>
     )
 }
