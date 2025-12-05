@@ -18,9 +18,7 @@ const TempProfile = () => {
         <div className="w-screen h-screen flex flex-col items-center justify-center">
             <p>Trang profile sẽ được cập nhật sau!</p>
             <AdvancedVideoPlayer
-                videoSrc={
-                    'https://cdn.swpts.site/stream/movies/51/original/playlist.m3u8'
-                }
+                videoSrc={'https://cdn.swpts.site/stream/movies/5/master.m3u8'}
                 movieId={51}
                 movieTitle={'Interstellar'}
                 onTimeUpdate={onTimeUpdate}
