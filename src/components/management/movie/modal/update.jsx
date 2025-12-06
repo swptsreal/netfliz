@@ -19,6 +19,7 @@ import EpisodeSubtitleTab from '../../episode/modal/subtitleTab'
 import { MOVIE_KEYS } from '../../../../constants/movieKeys'
 import { mapMovieFormValues, mapMovieUpdate } from '../table/mapper'
 import { isYoutubeUrl } from '../../../../utils'
+import { CountrySelect } from '../components/CountrySelect'
 
 const UpdateMovieModal = () => {
     const {
@@ -343,20 +344,7 @@ const UpdateMovieModal = () => {
                                     value={currentMovie?.actors}
                                 />
                             </Form.Item>
-                            <Form.Item
-                                label="Quốc gia"
-                                name="country"
-                                rules={[
-                                    {
-                                        required: true
-                                    }
-                                ]}
-                            >
-                                <Input
-                                    placeholder="Quốc gia"
-                                    value={currentMovie?.country}
-                                />
-                            </Form.Item>
+                            <CountrySelect />
                             <Form.Item
                                 label="Giải thưởng"
                                 name="awards"
@@ -391,17 +379,6 @@ const UpdateMovieModal = () => {
                                     suffix={
                                         <Tooltip title="Imdb rating">
                                             <span>rating</span>
-                                        </Tooltip>
-                                    }
-                                />
-                            </Form.Item>
-                            <Form.Item label="Imdb Votes" name="imdbVotes">
-                                <Input
-                                    placeholder="Imdb Votes"
-                                    value={currentMovie?.imdbVotes}
-                                    suffix={
-                                        <Tooltip title="Imdb votes">
-                                            <span>votes</span>
                                         </Tooltip>
                                     }
                                 />

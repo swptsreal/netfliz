@@ -21,7 +21,8 @@ const UpdateEpisodeModal = () => {
         setFormData,
         dataMovie,
         dataSuggest,
-        refetchSuggest
+        refetchSuggest,
+        refetchEpisodes
     } = useMovieEpisodeContext()
     const [form] = useForm()
     const [videoFile, setVideoFile] = useState({})
@@ -179,6 +180,7 @@ const UpdateEpisodeModal = () => {
             .then((res) => {
                 console.log(res)
                 onCancel()
+                refetchEpisodes()
                 message.success('Cập nhật thành công')
             })
             .catch((err) => {

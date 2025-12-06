@@ -6,7 +6,7 @@ export const GenreSelect = ({ value }) => {
     const { movieGenres } = useMovieManagementContext()
 
     const options = movieGenres?.map((genre) => ({
-        value: genre?.value,
+        value: genre?.slug,
         label: genre?.description
     }))
 

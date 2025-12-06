@@ -38,40 +38,42 @@ export const getMovieTagColor = (tag) => {
 }
 
 const genreColors = {
-    'Sci-Fi': 'geekblue',
-    Thriller: 'volcano',
-    Action: 'red',
-    Adventure: 'cyan',
-    Superhero: 'gold',
-    Crime: 'magenta',
-    Drama: 'blue',
-    Fantasy: 'purple',
-    Spy: 'orange',
-    Romance: 'pink',
-    Musical: 'lime',
-    Biography: 'green',
-    Music: 'processing',
-    History: 'brown',
-    'Dark Comedy': 'violet',
-    Samurai: 'red-inverse',
-    Historical: 'gold-inverse',
-    Horror: 'black',
-    'Martial Arts': 'cyan-inverse',
-    Family: 'green-inverse',
-    Comedy: 'yellow',
-    War: 'volcano-inverse',
-    Cyberpunk: 'purple-inverse',
-    Youth: 'lime-inverse',
-    'Slice of Life': 'teal',
-    Psychological: 'geekblue-inverse',
-    Science: 'blue-inverse',
-    Friendship: 'orange-inverse',
-    Animation: 'cyan'
+    'aci-Fi': 'geekblue',
+    thriller: 'volcano',
+    action: 'red',
+    adventure: 'cyan',
+    superhero: 'gold',
+    crime: 'magenta',
+    drama: 'blue',
+    fantasy: 'purple',
+    spy: 'orange',
+    romance: 'pink',
+    musical: 'lime',
+    biography: 'green',
+    music: 'processing',
+    history: 'brown',
+    'dark comedy': 'violet',
+    samurai: 'red-inverse',
+    historical: 'gold-inverse',
+    horror: 'black',
+    'martial arts': 'cyan-inverse',
+    family: 'green-inverse',
+    comedy: 'yellow',
+    war: 'volcano-inverse',
+    cyberpunk: 'purple-inverse',
+    youth: 'lime-inverse',
+    'slice of life': 'teal',
+    psychological: 'geekblue-inverse',
+    science: 'blue-inverse',
+    friendship: 'orange-inverse',
+    animation: 'cyan'
 }
 
-export const renderGenreTag = (value) => {
+export const renderGenreTag = (value, genres) => {
     const color = genreColors[value] || 'default'
-    return <Tag color={color}>{value}</Tag>
+    const name = genres?.find((genre) => genre?.slug === value)?.description
+
+    return <Tag color={color}>{name || value}</Tag>
 }
 
 export const getBase64 = (file) =>

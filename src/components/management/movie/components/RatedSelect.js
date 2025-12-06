@@ -20,12 +20,7 @@ export const RatedSelect = ({ value }) => {
                 }
             ]}
         >
-            <Select
-                mode="multiple"
-                placeholder="Phân loại"
-                value={value}
-                options={options}
-            />
+            <Select placeholder="Phân loại" value={value} options={options} />
         </Form.Item>
     )
 }

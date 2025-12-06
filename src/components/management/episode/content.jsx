@@ -10,10 +10,12 @@ import JsonAddModal from '../components/json'
 import { FORM_KEYS } from '../../../constants/formKeys'
 import { UPDATE_MOVIE_EPISODE } from '../../../api/graphql/movieEpisode'
 import { useMutation } from '@apollo/client'
+import { useMovieManagementContext } from '../../../context/management/movieManagementContext'
 
 const MovieEpisodeContent = () => {
     const navigate = useNavigate()
-    const { formMode, setFormMode, formData, dataEpisodes, dataMovie } =
+    const { movieGenres } = useMovieManagementContext()
+    const { formMode, setFormMode, dataEpisodes, dataMovie } =
         useMovieEpisodeContext()
 
     const [updateEpisode] = useMutation(UPDATE_MOVIE_EPISODE)
@@ -65,7 +67,7 @@ const MovieEpisodeContent = () => {
                 onChange={onSearchChange}
                 movieType={MOVIE_KEYS.TYPE.SERIES}
             />
-            <MovieDescription movie={dataMovie} />
+            <MovieDescription movie={dataMovie} genres={movieGenres} />
             <MovieEpisodeToolbar />
             <MovieEpisodeTable episodes={dataEpisodes} />
             <UpdateEpisodeModal />

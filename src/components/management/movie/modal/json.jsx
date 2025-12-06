@@ -1,4 +1,14 @@
-import { Button, Flex, Form, Input, message, Modal, Tooltip, Typography, Upload } from 'antd'
+import {
+    Button,
+    Flex,
+    Form,
+    Input,
+    message,
+    Modal,
+    Tooltip,
+    Typography,
+    Upload
+} from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import { FORM_KEYS } from '../../../../constants/formKeys'
 import { useMemo, useState } from 'react'
@@ -38,20 +48,17 @@ const AddMovieJsonModal = () => {
             writer: movie?.writer,
             actors: movie?.actors,
             plot: movie?.plot,
-            languages: movie?.languages,
-            country: movie?.country,
+            languages: movie?.languages?.split(','),
+            countries: movie?.countries?.split(','),
             awards: movie?.awards,
             type: movie?.type,
-            trailer: movie?.trailer,
-            images: movie?.images,
             year: Number(movie?.year),
             released: dayjs(movie?.released).format('YYYY-MM-DD'),
-            nfFileId: Number(movie?.nf_file_id),
             metaScore: Number(movie?.meta_score),
-            imdbVotes: Number(movie?.imdb_votes),
-            imdbRating: movie?.imdb_rating,
-            response: true
+            imdbRating: movie?.imdb_rating
         }))
+
+        console.log('movies', moviesList)
 
         createListMovie({
             variables: {

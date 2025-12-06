@@ -3,7 +3,7 @@ import React, { useMemo } from 'react'
 import { renderGenreTag } from '../../../../utils'
 import { IMAGE_TYPE } from '../../../../constants/imageType'
 
-const MovieDescription = ({ movie }) => {
+const MovieDescription = ({ movie, genres }) => {
     const posterUrl = useMemo(() => {
         const poster = movie?.images?.find(
             (image) => image?.type === IMAGE_TYPE.POSTER
@@ -31,18 +31,20 @@ const MovieDescription = ({ movie }) => {
         {
             key: 'languages',
             label: 'Ngôn ngữ',
-            children: movie?.languages
+            children: movie?.languages?.join(', ')
         },
 
         {
             key: 'countries',
             label: 'Quốc gia',
-            children: movie?.country
+            children: movie?.countries?.join(', ')
         },
         {
             key: 'genres',
             label: 'Thể loại',
-            children: movie?.genre?.map((genre) => renderGenreTag(genre)),
+            children: movie?.genre?.map((genre) =>
+                renderGenreTag(genre, genres)
+            ),
             span: 2
         }
     ]

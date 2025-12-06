@@ -1,86 +1,5 @@
 import { gql } from '@apollo/client'
 
-export const GET_MOVIES = gql`
-    query GetAllMovies(
-        $page: Int
-        $pageSize: Int
-        $sort: String
-        $filter: String
-    ) {
-        getAllMovie(
-            page: $page
-            pageSize: $pageSize
-            sort: $sort
-            filter: $filter
-        ) {
-            page
-            pageSize
-            total
-            totalPages
-            items {
-                id
-                title
-                year
-                trailer
-                rated
-                released
-                runtime
-                genre
-                director
-                writer
-                actors
-                plot
-                languages
-                country
-                awards
-                poster
-                metaScore
-                imdbRating
-                imdbVotes
-                type
-                response
-                images {
-                    id
-                    type
-                    url
-                }
-            }
-        }
-    }
-`
-
-export const GET_MOVIE_BY_CATEGORY = gql`
-    query GetMovieByCategory {
-        getMovieByCategory {
-            category
-            movies {
-                id
-                title
-                year
-                trailer
-                rated
-                released
-                runtime
-                genre
-                director
-                writer
-                actors
-                plot
-                languages
-                country
-                awards
-                poster
-                metaScore
-                imdbRating
-                imdbVotes
-                type
-                response
-                images
-            }
-        }
-    }
-`
-
 export const GET_MOVIES_BY_GENRES = gql`
     query GetMoviesByGenres($request: MovieByGenreRequest!) {
         getMoviesByGenres(request: $request) {
@@ -89,7 +8,6 @@ export const GET_MOVIES_BY_GENRES = gql`
                 id
                 title
                 year
-                trailer
                 rated
                 released
                 runtime
@@ -99,14 +17,11 @@ export const GET_MOVIES_BY_GENRES = gql`
                 actors
                 plot
                 languages
-                country
+                countries
                 awards
-                poster
                 metaScore
-                imdbRating
                 imdbVotes
                 type
-                response
                 images {
                     id
                     type
@@ -129,7 +44,6 @@ export const GET_MOVIES_BY_FILTER = gql`
                 id
                 title
                 year
-                trailer
                 rated
                 released
                 runtime
@@ -139,14 +53,11 @@ export const GET_MOVIES_BY_FILTER = gql`
                 actors
                 plot
                 languages
-                country
+                countries
                 awards
-                poster
                 metaScore
                 imdbRating
-                imdbVotes
                 type
-                response
                 categories
                 images {
                     id
@@ -174,7 +85,6 @@ export const GET_MOVIE_BY_ID = gql`
             id
             title
             year
-            trailer
             rated
             released
             runtime
@@ -184,14 +94,11 @@ export const GET_MOVIE_BY_ID = gql`
             actors
             plot
             languages
-            country
+            countries
             awards
-            poster
             metaScore
             imdbRating
-            imdbVotes
             type
-            response
             categories
             images {
                 id
@@ -208,7 +115,6 @@ export const CREATE_MOVIE = gql`
             id
             title
             year
-            trailer
             rated
             released
             runtime
@@ -218,14 +124,11 @@ export const CREATE_MOVIE = gql`
             actors
             plot
             languages
-            country
+            countries
             awards
-            poster
             metaScore
             imdbRating
-            imdbVotes
             type
-            response
             images {
                 id
                 type
@@ -242,7 +145,6 @@ export const CREATE_LIST_MOVIE = gql`
             id
             title
             year
-            trailer
             rated
             released
             runtime
@@ -252,14 +154,11 @@ export const CREATE_LIST_MOVIE = gql`
             actors
             plot
             languages
-            country
+            countries
             awards
             metaScore
             imdbRating
-            imdbVotes
             type
-            response
-            images
             categories
         }
     }
