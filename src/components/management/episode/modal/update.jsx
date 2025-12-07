@@ -12,6 +12,7 @@ import { IMAGE_TYPE } from '../../../../constants/imageType'
 import { useMutation } from '@apollo/client'
 import { UPDATE_MOVIE_EPISODE } from '../../../../api/graphql/movieEpisode'
 import { mapEpisodeUpdate } from '../table/mapper'
+import UploadMovie from './videoUploadTab'
 
 const UpdateEpisodeModal = () => {
     const {
@@ -22,12 +23,14 @@ const UpdateEpisodeModal = () => {
         dataMovie,
         dataSuggest,
         refetchSuggest,
-        refetchEpisodes
+        refetchEpisodes,
+        setMovieUploading
     } = useMovieEpisodeContext()
     const [form] = useForm()
     const [videoFile, setVideoFile] = useState({})
     const [trailerFile, setTrailerFile] = useState({})
     const [subtitleFile, setSubtitleFile] = useState({})
+    const [encodeFile, setEncodeFile] = useState({})
     const [updateEpisode] = useMutation(UPDATE_MOVIE_EPISODE)
 
     const posterUrl = useMemo(() => {
@@ -119,8 +122,21 @@ const UpdateEpisodeModal = () => {
                 />
             )
         },
+        formData?.id &&
+            formMode === FORM_KEYS.UPDATE && {
+                key: '2',
+                label: 'Encode',
+                children: (
+                    <UploadMovie
+                        videoFile={encodeFile}
+                        objectId={formData?.id}
+                        setVideoFile={setEncodeFile}
+                        setMovieUploading={setMovieUploading}
+                    />
+                )
+            },
         {
-            key: '2',
+            key: '3',
             label: 'Phụ đề',
             children: (
                 <EpisodeSubtitleTab

@@ -1,7 +1,7 @@
 import { Button, Col, Form, Input, Row, Tooltip, Upload } from 'antd'
 import { QuestionCircleOutlined, UploadOutlined } from '@ant-design/icons'
 import { useState } from 'react'
-import { getYoutubeId, isYoutubeUrl } from '../../../../utils'
+import { getVideoMetadata, getYoutubeId, isYoutubeUrl } from '../../../../utils'
 import { uploadMovie } from '../../../../api/uploadFile/api'
 
 const EpisodeVideoTab = ({
@@ -17,38 +17,6 @@ const EpisodeVideoTab = ({
     const urlKey = `${itemName}Url`
     const drmKey = `${itemName}Drm`
     const renditionKey = `${itemName}Rendition`
-
-    const getVideoMetadata = (file) => {
-        return new Promise((resolve) => {
-            const video = document.createElement('video')
-            video.preload = 'metadata'
-
-            video.onloadedmetadata = () => {
-                const duration = video.duration
-                const width = video.videoWidth
-                const height = video.videoHeight
-                const aspectRatio =
-                    width && height ? (width / height).toFixed(2) : 0
-
-                resolve({
-                    duration,
-                    resolution: `${width}x${height}`,
-                    aspectRatio,
-                    mimeType: file.type || 'video/mp4',
-                    size: (file.size / (1024 * 1024)).toFixed(2) + ' MB'
-                })
-                URL.revokeObjectURL(URL.createObjectURL(file))
-            }
-
-            video.onerror = () => {
-                resolve({
-                    error: 'Could not load video metadata'
-                })
-            }
-
-            video.src = URL.createObjectURL(file)
-        })
-    }
 
     const handleChange = async ({ file, fileList }) => {
         if (!fileList || fileList.length === 0) {

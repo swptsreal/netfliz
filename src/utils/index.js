@@ -96,3 +96,35 @@ export const getYoutubeId = (url) => {
 export const isYoutubeUrl = (url) => {
     return url.match(/(youtube\.com|youtu\.be)/i)
 }
+
+export const getVideoMetadata = (file) => {
+    return new Promise((resolve) => {
+        const video = document.createElement('video')
+        video.preload = 'metadata'
+
+        video.onloadedmetadata = () => {
+            const duration = video.duration
+            const width = video.videoWidth
+            const height = video.videoHeight
+            const aspectRatio =
+                width && height ? (width / height).toFixed(2) : 0
+
+            resolve({
+                duration,
+                resolution: `${width}x${height}`,
+                aspectRatio,
+                mimeType: file.type || 'video/mp4',
+                size: (file.size / (1024 * 1024)).toFixed(2) + ' MB'
+            })
+            URL.revokeObjectURL(URL.createObjectURL(file))
+        }
+
+        video.onerror = () => {
+            resolve({
+                error: 'Could not load video metadata'
+            })
+        }
+
+        video.src = URL.createObjectURL(file)
+    })
+}

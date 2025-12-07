@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { getLocalJwtToken } from '../../../../utils/authUtils'
 import UploadProgress from './UploadProgress'
+import { BASE_ENCODER } from '../../../../config/Url'
 
 const VideoUpload = () => {
     const [movieId, setMovieId] = useState('')
@@ -27,7 +28,7 @@ const VideoUpload = () => {
 
         try {
             const response = await fetch(
-                'http://localhost:8082/api/v1/videos/upload',
+                `${BASE_ENCODER}/api/v1/videos/upload`,
                 {
                     method: 'POST',
                     headers: {
