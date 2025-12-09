@@ -1,0 +1,26 @@
+.upload-progress-float {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  transition: opacity 0.3s ease-in-out;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  padding: 0.5rem;
+}
+
+.upload-progress-collapse {
+  width: 400px;
+  background-color: #fff;
+
+  .ant-collapse-header {
+	justify-content: center;
+	align-items: center !important;
+
+	.ant-collapse-expand-icon {
+	  height: unset !important;
+	  max-height: 50px;
+	}
+  }
+}

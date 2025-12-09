@@ -3,15 +3,19 @@ import QualityProgressBar from './QualityProgressBar'
 import { getLocalJwtToken } from '../../../../utils/authUtils'
 import SockJS from 'sockjs-client'
 import { Client } from '@stomp/stompjs'
-import InfoCard from './InfoCard'
 import { BASE_ENCODER } from '../../../../config/Url'
-import { Collapse } from 'antd'
-import { CaretRightOutlined } from '@ant-design/icons'
+import { Collapse, Progress, Tag } from 'antd'
+import { CloseOutlined, LoadingOutlined, MehOutlined, SmileOutlined } from '@ant-design/icons'
 
 const UploadProgress = ({ objectId, uploading, onComplete, onError }) => {
     const [progress, setProgress] = useState(null)
     const [connected, setConnected] = useState(false)
     const clientRef = useRef(null)
+
+    const twoColors = {
+        '0%': '#108ee9',
+        '100%': '#87d068'
+    }
 
     useEffect(() => {
         if (!objectId || !uploading) return
@@ -122,10 +126,9 @@ const UploadProgress = ({ objectId, uploading, onComplete, onError }) => {
         )
     }
 
-    const uploadProgress = () => {
+    const totalProgress = () => {
         return (
-            <div className="bg-gray-900 rounded-lg p-6 border border-gray-800 space-y-4">
-                {/* Header */}
+            <>
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <span className="text-3xl">
@@ -158,57 +161,88 @@ const UploadProgress = ({ objectId, uploading, onComplete, onError }) => {
                         />
                     </div>
                 </div>
+            </>
+        )
+    }
+
+    const videInfoNew = () => {
+        return (
+            progress?.analysis && (
+                <div className="flex items-center justify-between">
+                    <Tag color="blue">{progress?.analysis?.resolution}</Tag>
+                    <Tag color="cyan">{progress?.analysis?.videoCodec}</Tag>
+                    <Tag color="cyan">
+                        {progress?.analysis?.audioCodec || 'AAC'}
+                    </Tag>
+                    <Tag color="purple">
+                        {progress?.analysis?.frameRate?.toFixed(0)} FPS
+                    </Tag>
+                    <Tag color="magenta">
+                        {progress?.analysis?.fileSizeFormatted}
+                    </Tag>
+                </div>
+            )
+        )
+    }
+
+    const videoQualities = () => {
+        return (
+            progress?.qualities?.length > 0 && (
+                <div className="space-y-2">
+                    <h4 className="text-white font-semibold text-sm">
+                        Quality Encoding Progress:
+                    </h4>
+                    {progress?.qualities.map((quality, index) => (
+                        <QualityProgressBar key={index} quality={quality} />
+                    ))}
+                </div>
+            )
+        )
+    }
+
+    const connectStatus = () => {
+        return (
+            <div className="flex items-center justify-between text-xs text-gray-500">
+                <span>Job ID: {progress?.jobId || objectId}</span>
+                <div className="flex items-center gap-2">
+                    <span
+                        className={`w-2 h-2 rounded-full ${connected ? 'bg-green-500' : 'bg-red-500'}`}
+                    />
+                    <span>{connected ? 'Connected' : 'Disconnected'}</span>
+                </div>
+            </div>
+        )
+    }
+
+    const uploadProgress = () => {
+        return (
+            <div className="bg-gray-900 rounded-lg p-6 border border-gray-800 space-y-4">
+                {/* Header */}
+                {/*{totalProgress()}*/}
 
                 {/* Video Analysis Info */}
-                {progress?.analysis && (
-                    <div className="bg-gray-800 rounded-lg p-4">
-                        <h4 className="text-white font-semibold mb-3 text-sm">
-                            📹 Source Video Info
-                        </h4>
-                        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                            <InfoCard
-                                label="Resolution"
-                                value={progress?.analysis?.resolution}
-                            />
-                            <InfoCard
-                                label="Codec"
-                                value={progress?.analysis?.videoCodec}
-                            />
-                            <InfoCard
-                                label="Bitrate"
-                                value={`${progress?.analysis?.bitRate} kbps`}
-                            />
-                            <InfoCard
-                                label="FPS"
-                                value={progress?.analysis?.frameRate?.toFixed(
-                                    1
-                                )}
-                            />
-                            <InfoCard
-                                label="Size"
-                                value={`${progress?.analysis?.fileSizeFormatted}`}
-                            />
-                        </div>
-                    </div>
-                )}
-
+                {/*{videoInfo()}*/}
+                {videInfoNew()}
                 {/* Quality Progress */}
-                {progress?.qualities?.length > 0 && (
-                    <div className="space-y-2">
-                        <h4 className="text-white font-semibold text-sm">
-                            Quality Encoding Progress:
-                        </h4>
-                        {progress?.qualities.map((quality, index) => (
-                            <QualityProgressBar key={index} quality={quality} />
-                        ))}
-                    </div>
-                )}
+                {videoQualities()}
 
-                {/* Error Display */}
-                {progress?.status === 'FAILED' && (
-                    <div className="bg-red-900 bg-opacity-30 border border-red-500 rounded-lg p-4">
-                        <h4 className="text-red-400 font-semibold mb-2">
-                            ❌ Error
+                {/* Connection Status */}
+                {connectStatus()}
+            </div>
+        )
+    }
+
+    const header = () => {
+        if (progress) {
+            return <p>Đang kết nối...</p>
+        }
+
+        return (
+            <div className="flex flex-col">
+                {progress?.status === 'FAILED' ? (
+                    <div>
+                        <h4 className="text-red-400 font-semibold text-lg mb-2">
+                            Error
                         </h4>
                         <p className="text-white text-sm mb-1">
                             {progress?.errorMessage}
@@ -219,49 +253,56 @@ const UploadProgress = ({ objectId, uploading, onComplete, onError }) => {
                             </p>
                         )}
                     </div>
-                )}
-
-                {/* Success Message */}
-                {progress?.status === 'COMPLETED' && (
-                    <div className="bg-green-900 bg-opacity-30 border border-green-500 rounded-lg p-4">
-                        <h4 className="text-green-400 font-semibold mb-2">
-                            ✓ Success
-                        </h4>
-                        <p className="text-white text-sm">
+                ) : (
+                    <>
+                        <h3 className="text-lg font-bold">
+                            {progress?.currentStage}
+                        </h3>
+                        <p className="text-sm text-gray-400">
                             {progress?.message}
                         </p>
-                    </div>
-                )}
-
-                {/* Connection Status */}
-                <div className="flex items-center justify-between text-xs text-gray-500">
-                    <span>Job ID: {progress?.jobId || objectId}</span>
-                    <div className="flex items-center gap-2">
-                        <span
-                            className={`w-2 h-2 rounded-full ${connected ? 'bg-green-500' : 'bg-red-500'}`}
+                        <Progress
+                            type="line"
+                            percent={progress?.overallProgress}
+                            strokeColor={twoColors}
                         />
-                        <span>{connected ? 'Connected' : 'Disconnected'}</span>
-                    </div>
+                    </>
+                )}
+                <div className="absolute">
+                    <CloseOutlined />
                 </div>
             </div>
         )
     }
 
+    const expandIcon = (isActive) => {
+        switch (progress?.status) {
+            case 'FAILED':
+                return (
+                    <MehOutlined style={{ fontSize: 40, color: '#ef4444' }} />
+                )
+
+            case 'COMPLETED':
+                return (
+                    <SmileOutlined style={{ fontSize: 40, color: '#22c55d' }} />
+                )
+            default:
+                return (
+                    <LoadingOutlined
+                        style={{ fontSize: 40, color: '#ef4444' }}
+                    />
+                )
+        }
+    }
+
     return (
         <Collapse
             bordered={false}
-            defaultActiveKey={['1']}
-            expandIcon={({ isActive }) => (
-                <CaretRightOutlined rotate={isActive ? 90 : 0} />
-            )}
-            className="w-[300px] bg-white"
+            expandIcon={({ isActive }) => expandIcon(isActive)}
+            className="upload-progress-collapse"
         >
-            <Collapse.Panel
-                header="Upload Progress"
-                key="1"
-                className="border-none"
-            >
-                {progress ? uploadProgress() : connecting()}
+            <Collapse.Panel header={header()} key="1" className="border-none">
+                {connecting()}
             </Collapse.Panel>
         </Collapse>
     )

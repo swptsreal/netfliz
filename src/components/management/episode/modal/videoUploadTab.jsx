@@ -4,6 +4,7 @@ import { uploadMovieToEncoder } from '../../../../api/uploadFile/api'
 import { useForm } from 'antd/es/form/Form'
 import { getVideoMetadata } from '../../../../utils'
 import PropTypes from 'prop-types'
+import { debounce } from 'lodash'
 
 const UploadMovie = ({
     videoFile,
@@ -94,44 +95,46 @@ const UploadMovie = ({
     }
 
     const handleUploadVideo = ({ file, onSuccess, onError, onProgress }) => {
-        const values = form.getFieldsValue()
+        const waitFormValues = debounce(() => {
+            const values = form.getFieldsValue()
 
-        const formData = new FormData()
-        formData.append('file', file)
-        formData.append('objectId', objectId)
-        formData.append('objectType', 2)
-        formData.append('drm', values?.drm)
-        formData.append('rendition', values?.rendition)
+            const formData = new FormData()
+            formData.append('file', file)
+            formData.append('objectId', objectId)
+            formData.append('objectType', 2)
+            formData.append('drm', values?.drm)
+            formData.append('rendition', values?.rendition)
+            setMovieUploading(true)
 
-        setMovieUploading(true)
+            uploadMovieToEncoder(formData, {
+                onUploadProgress: (progressEvent) => {
+                    const percentCompleted = Math.round(
+                        (progressEvent.loaded * 100) /
+                            (progressEvent.total || 1)
+                    )
+                    onProgress({ percent: percentCompleted }, file)
+                }
+            })
+                .then((response) => {
+                    console.log('upload response', response)
+                    const { success, data } = response
+                    if (success) {
+                        onSuccess(response, file)
+                    }
+                })
+                .catch((error) => {
+                    console.error('Upload error:', error)
+                    onError(error)
+                })
 
-        console.log('uploadMovieToEncoder', values)
+            return {
+                abort() {
+                    console.log('Upload aborted')
+                }
+            }
+        }, 300)
 
-        // uploadMovieToEncoder(formData, {
-        //     onUploadProgress: (progressEvent) => {
-        //         const percentCompleted = Math.round(
-        //             (progressEvent.loaded * 100) / (progressEvent.total || 1)
-        //         )
-        //         onProgress({ percent: percentCompleted }, file)
-        //     }
-        // })
-        //     .then((response) => {
-        //         console.log('upload response', response)
-        //         const { success, data } = response
-        //         if (success) {
-        //             onSuccess(response, file)
-        //         }
-        //     })
-        //     .catch((error) => {
-        //         console.error('Upload error:', error)
-        //         onError(error)
-        //     })
-        //
-        // return {
-        //     abort() {
-        //         console.log('Upload aborted')
-        //     }
-        // }
+        waitFormValues()
     }
 
     return (
