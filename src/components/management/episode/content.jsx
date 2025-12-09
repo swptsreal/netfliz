@@ -22,7 +22,8 @@ const MovieEpisodeContent = () => {
         dataEpisodes,
         dataMovie,
         formData,
-        movieUploading
+        movieUploading,
+        setMovieUploading
     } = useMovieEpisodeContext()
 
     const [updateEpisode] = useMutation(UPDATE_MOVIE_EPISODE)
@@ -72,6 +73,10 @@ const MovieEpisodeContent = () => {
 
     const onError = () => {}
 
+    const onClose = () => {
+        setMovieUploading(false)
+    }
+
     return (
         <>
             <MovieSearch
@@ -93,6 +98,7 @@ const MovieEpisodeContent = () => {
                 objectId={formData?.id}
                 onComplete={onCompleted}
                 onError={onError}
+                onClose={onClose}
             />
         </>
     )

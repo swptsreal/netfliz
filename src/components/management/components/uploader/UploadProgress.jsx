@@ -5,7 +5,7 @@ import SockJS from 'sockjs-client'
 import { Client } from '@stomp/stompjs'
 import { BASE_ENCODER } from '../../../../config/Url'
 import { Collapse, Progress, Tag } from 'antd'
-import { CloseOutlined, LoadingOutlined, MehOutlined, SmileOutlined } from '@ant-design/icons'
+import { LoadingOutlined, MehOutlined, SmileOutlined } from '@ant-design/icons'
 
 const UploadProgress = ({ objectId, uploading, onComplete, onError }) => {
     const [progress, setProgress] = useState(null)
@@ -268,9 +268,6 @@ const UploadProgress = ({ objectId, uploading, onComplete, onError }) => {
                         />
                     </>
                 )}
-                <div className="absolute">
-                    <CloseOutlined />
-                </div>
             </div>
         )
     }
@@ -301,7 +298,7 @@ const UploadProgress = ({ objectId, uploading, onComplete, onError }) => {
             expandIcon={({ isActive }) => expandIcon(isActive)}
             className="upload-progress-collapse"
         >
-            <Collapse.Panel header={header()} key="1" className="border-none">
+            <Collapse.Panel header={header()} key="1">
                 {connecting()}
             </Collapse.Panel>
         </Collapse>

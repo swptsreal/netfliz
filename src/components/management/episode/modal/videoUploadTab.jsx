@@ -1,4 +1,4 @@
-import { Button, Col, Form, Input, Row, Upload } from 'antd'
+import { Button, Col, Form, Input, message, Row, Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { uploadMovieToEncoder } from '../../../../api/uploadFile/api'
 import { useForm } from 'antd/es/form/Form'
@@ -104,7 +104,6 @@ const UploadMovie = ({
             formData.append('objectType', 2)
             formData.append('drm', values?.drm)
             formData.append('rendition', values?.rendition)
-            setMovieUploading(true)
 
             uploadMovieToEncoder(formData, {
                 onUploadProgress: (progressEvent) => {
@@ -120,6 +119,11 @@ const UploadMovie = ({
                     const { success, data } = response
                     if (success) {
                         onSuccess(response, file)
+                        setMovieUploading(true)
+
+                        message.success(
+                            'Tải lên thành công, tiến trình sẽ được cập nhật ở góc dưới màn hình'
+                        )
                     }
                 })
                 .catch((error) => {
