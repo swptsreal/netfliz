@@ -11,7 +11,7 @@ import {
     StepForwardOutlined
 } from '@ant-design/icons'
 import { Button, Flex, Slider, Spin, Typography } from 'antd'
-import { useBrowseContext } from '../../../context/browseContext'
+import { useBrowseContext } from '../../../../context/browseContext'
 
 const Control = ({
     onPlayPause,

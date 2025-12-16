@@ -10,11 +10,21 @@ import JsonAddModal from '../components/json'
 import { FORM_KEYS } from '../../../constants/formKeys'
 import { UPDATE_MOVIE_EPISODE } from '../../../api/graphql/movieEpisode'
 import { useMutation } from '@apollo/client'
+import { useMovieManagementContext } from '../../../context/management/movieManagementContext'
+import UploadProgressFloat from '../components/uploader/UploadProgressFloat'
 
 const MovieEpisodeContent = () => {
     const navigate = useNavigate()
-    const { formMode, setFormMode, formData, dataEpisodes, dataMovie } =
-        useMovieEpisodeContext()
+    const { movieGenres } = useMovieManagementContext()
+    const {
+        formMode,
+        setFormMode,
+        dataEpisodes,
+        dataMovie,
+        formData,
+        movieUploading,
+        setMovieUploading
+    } = useMovieEpisodeContext()
 
     const [updateEpisode] = useMutation(UPDATE_MOVIE_EPISODE)
 
@@ -59,13 +69,21 @@ const MovieEpisodeContent = () => {
         })
     }
 
+    const onCompleted = () => {}
+
+    const onError = () => {}
+
+    const onClose = () => {
+        setMovieUploading(false)
+    }
+
     return (
         <>
             <MovieSearch
                 onChange={onSearchChange}
                 movieType={MOVIE_KEYS.TYPE.SERIES}
             />
-            <MovieDescription movie={dataMovie} />
+            <MovieDescription movie={dataMovie} genres={movieGenres} />
             <MovieEpisodeToolbar />
             <MovieEpisodeTable episodes={dataEpisodes} />
             <UpdateEpisodeModal />
@@ -74,6 +92,13 @@ const MovieEpisodeContent = () => {
                 onCancel={handleCancelJson}
                 onFinish={handleFinishJson}
                 jsonArray={false}
+            />
+            <UploadProgressFloat
+                uploading={movieUploading}
+                objectId={formData?.id}
+                onComplete={onCompleted}
+                onError={onError}
+                onClose={onClose}
             />
         </>
     )

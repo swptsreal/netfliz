@@ -4,8 +4,10 @@ import { useMovieContext } from '../../../../context/management/movieContext'
 import { movieMapper } from './mapper'
 import { movieColumns } from './columns'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useMovieManagementContext } from '../../../../context/management/movieManagementContext'
 
 const MovieTable = () => {
+    const { movieGenres } = useMovieManagementContext()
     const { movies, loadingMovie, changeEditModalState, setModalMode } =
         useMovieContext()
     const [searchParams] = useSearchParams()
@@ -15,7 +17,12 @@ const MovieTable = () => {
     useEffect(() => {
         if (movies) {
             setDataSource(
-                movieMapper(movies?.items, changeEditModalState, setModalMode)
+                movieMapper(
+                    movies?.items,
+                    movieGenres,
+                    changeEditModalState,
+                    setModalMode
+                )
             )
         }
     }, [movies])

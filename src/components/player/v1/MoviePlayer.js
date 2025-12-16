@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
 import ReactPlayer from 'react-player'
-import { AMAZON_S3_BUCKET } from '../../config/Url'
+import { AMAZON_S3_BUCKET } from '../../../config/Url'
 import Control from './control/control'
 import { formatTime } from './control/utils'
 

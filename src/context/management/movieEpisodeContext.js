@@ -24,6 +24,7 @@ const MovieEpisodeContextProvider = ({ children }) => {
     const [searchParams] = useSearchParams()
     const [formMode, setFormMode] = useState(FORM_KEYS.NONE)
     const [formData, setFormData] = useState({})
+    const [movieUploading, setMovieUploading] = useState(false)
 
     const movieId = useMemo(() => {
         return searchParams.get('movieId')
@@ -76,9 +77,18 @@ const MovieEpisodeContextProvider = ({ children }) => {
             formMode,
             setFormMode,
             formData,
-            setFormData
+            setFormData,
+            movieUploading,
+            setMovieUploading
         }
-    }, [dataEpisodes, loadingEpisodes, dataMovie, formMode, formData])
+    }, [
+        dataEpisodes,
+        loadingEpisodes,
+        dataMovie,
+        formMode,
+        formData,
+        movieUploading
+    ])
 
     return (
         <MovieEpisodeContext.Provider value={contextValue}>

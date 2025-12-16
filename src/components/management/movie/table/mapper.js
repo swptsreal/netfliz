@@ -7,13 +7,19 @@ import { IMAGE_TYPE } from '../../../../constants/imageType'
 import { MOVIE_KEYS } from '../../../../constants/movieKeys'
 import dayjs from 'dayjs'
 import { mapAssets, mapFormValues } from '../../components/mapper'
+import { renderGenreTag } from '../../../../utils'
 
 const findPoster = (images) => {
     if (!images || !isArray(images)) return ''
     return images?.find((image) => image.type === IMAGE_TYPE.POSTER)?.url
 }
 
-export const movieMapper = (data, changeEditModalState, setModalMode) => {
+export const movieMapper = (
+    data,
+    movieGenres,
+    changeEditModalState,
+    setModalMode
+) => {
     if (!data) return []
 
     return data?.map((item) => {
@@ -21,7 +27,9 @@ export const movieMapper = (data, changeEditModalState, setModalMode) => {
             ...item,
             key: item?.id,
             poster: findPoster(item?.images),
-            genre: item.genre.join(', '),
+            genre: item?.genre?.map((genre) =>
+                renderGenreTag(genre, movieGenres)
+            ),
             actions: (
                 <Space size="small">
                     <Button
@@ -61,7 +69,7 @@ export const mapMovieUpdate = (values, id, released) => {
         plot: values?.plot,
         rated: values?.rated,
         genre: values?.genre,
-        country: values?.country,
+        countries: values?.countries,
         languages: values?.languages,
         runtime: values?.runtime,
         type: values?.type,
@@ -70,11 +78,9 @@ export const mapMovieUpdate = (values, id, released) => {
         actors: values?.actors,
         imdbRating: values?.imdbRating,
         awards: values?.awards,
-        response: true,
         year: Number(dayjs(released).format('YYYY')),
         released: dayjs(released).format('YYYY-MM-DD'),
         metaScore: Number(values?.metaScore),
-        imdbVotes: Number(values?.imdbVotes),
         assets: mapAssets(values),
         images
     }

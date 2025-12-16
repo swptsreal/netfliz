@@ -190,7 +190,9 @@ const UploadImages = ({ form, title, type, maxCount }) => {
             return {
                 id: item?.id,
                 type: type,
-                url: item?.fileDownloadUri
+                url: item?.fileDownloadUri,
+                format: item?.fileExtension,
+                name: item?.fileName
             }
         })
 

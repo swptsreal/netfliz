@@ -12,7 +12,7 @@ import { getBase64 } from '../../utils'
  * @param {number} props.ratio - Aspect ratio for the image crop (width/height)
  * @param {string} props.previewUrl - URL of the current image to display
  * @param {function(FormData): Promise<{url: string}>} props.onUpload - Async function to handle file upload
- * @param {number} [props.maxSizeMB=2] - Maximum file size in MB (default: 2MB)
+ * @param {number} [props.maxSizeMB=2] - Maximum file size in MB (default: 5MB)
  * @param {string[]} [props.acceptTypes=['image/jpeg', 'image/png']] - Accepted MIME types
  */
 const UploadPoster = ({
@@ -20,7 +20,7 @@ const UploadPoster = ({
     ratio = 2 / 3,
     previewUrl,
     onUpload,
-    maxSizeMB = 2,
+    maxSizeMB = 5,
     acceptTypes = ['image/jpeg', 'image/png']
 }) => {
     const [file, setFile] = useState(null)
@@ -87,6 +87,9 @@ const UploadPoster = ({
             }
 
             const isWithinSizeLimit = file.size / 1024 / 1024 < maxSizeMB
+
+            console.log('file size', file.size)
+
             if (!isWithinSizeLimit) {
                 message.error(`Kích thước file tối đa ${maxSizeMB}MB`)
                 return Upload.LIST_IGNORE

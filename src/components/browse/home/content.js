@@ -4,11 +4,11 @@ import Carousels from './carousel/Carousels'
 import MovieModal from './modal'
 import PropTypes from 'prop-types'
 import { useBrowseContext } from '../../../context/browseContext'
-import VideoPlayer from '../../player/VideoPlayer'
-import { videoJsOptions } from '../../player/videoOptions'
+import { videoJsOptions } from '../../player/v1/videoOptions'
 import { useBrowseControlContext } from '../../../context/browseControlContext'
 import { carousels } from '../../../resource/browse/carousel'
 import BrowseHero from './hero'
+import MoviePlayer from '../../player/v1/MoviePlayer'
 
 const BrowseContent = () => {
     const { movieByGenres, movieGenres } = useBrowseContext()
@@ -65,7 +65,7 @@ const BrowseContent = () => {
                 )}
                 <MovieModal />
 
-                {moviePlaying && <VideoPlayer options={options} />}
+                {moviePlaying && <MoviePlayer options={options} />}
             </Layout.Content>
         </>
     )
