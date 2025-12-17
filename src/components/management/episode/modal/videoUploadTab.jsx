@@ -6,12 +6,7 @@ import { getVideoMetadata } from '../../../../utils'
 import PropTypes from 'prop-types'
 import { debounce } from 'lodash'
 
-const UploadMovie = ({
-    videoFile,
-    setVideoFile,
-    objectId,
-    setMovieUploading
-}) => {
+const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
     const [form] = useForm()
 
     const handleChange = async ({ file, fileList }) => {
@@ -100,7 +95,7 @@ const UploadMovie = ({
 
             const formData = new FormData()
             formData.append('file', file)
-            formData.append('objectId', objectId)
+            formData.append('objectId', movie?.id)
             formData.append('objectType', 2)
             formData.append('drm', values?.drm)
             formData.append('rendition', values?.rendition)
@@ -115,11 +110,12 @@ const UploadMovie = ({
                 }
             })
                 .then((response) => {
-                    console.log('upload response', response)
                     const { success, data } = response
                     if (success) {
                         onSuccess(response, file)
-                        setMovieUploading(true)
+
+                        // set movie uploading info
+                        addMovieUploading(movie)
 
                         message.success(
                             'Tải lên thành công, tiến trình sẽ được cập nhật ở góc dưới màn hình'
@@ -138,7 +134,9 @@ const UploadMovie = ({
             }
         }, 300)
 
-        waitFormValues()
+        // waitFormValues()
+
+        addMovieUploading(movie)
     }
 
     return (
@@ -209,7 +207,7 @@ UploadMovie.propTypes = {
     videoFile: PropTypes.object,
     setVideoFile: PropTypes.func,
     objectId: PropTypes.string,
-    setMovieUploading: PropTypes.func
+    addMovieUploading: PropTypes.func
 }
 
 export default UploadMovie
