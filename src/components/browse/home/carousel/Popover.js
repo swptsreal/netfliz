@@ -6,6 +6,7 @@ import ButtonIcon from '../../../../custom/button/ButtonIcon'
 import screenful from 'screenfull'
 import { useBrowseControlContext } from '../../../../context/browseControlContext'
 import { useBrowseContext } from '../../../../context/browseContext'
+import { IMAGE_TYPE } from '../../../../constants/imageType'
 
 const CarouselPopover = ({ movie }) => {
     const { movieGenres } = useBrowseContext()
@@ -37,12 +38,17 @@ const CarouselPopover = ({ movie }) => {
         return genre?.description
     }
 
+    const getPoster = (item) => {
+        return item?.images?.find((image) => image.type === IMAGE_TYPE.POSTER)
+            ?.url
+    }
+
     return (
         <div className={'movie-details'}>
             <Card bordered={false} className={'w-full h-full carousel-card'}>
                 <Flex vertical className={'h-full w-full'}>
                     <img
-                        src={movie?.poster || defaultCard}
+                        src={getPoster(movie) || defaultCard}
                         alt={movie?.title}
                         className={'h-[60%]'}
                         style={{

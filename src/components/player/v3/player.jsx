@@ -1,6 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import 'video.js/dist/video-js.css'
-import { FullscreenIcon, PauseIcon, PipIcon, PlayIcon, SkipBackIcon, SkipForwardIcon, VolumeIcon } from './icon'
+import {
+    FullscreenIcon,
+    PauseIcon,
+    PipIcon,
+    PlayIcon,
+    SkipBackIcon,
+    SkipForwardIcon,
+    VolumeIcon
+} from './icon'
 import QualitySelector from './quality'
 import PlaybackSpeed from './playback'
 import SubtitleSelector from './subtitle'

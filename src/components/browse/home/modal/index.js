@@ -6,9 +6,11 @@ import About from './about'
 import { CaretRightFilled } from '@ant-design/icons'
 import ButtonIcon from '../../../../custom/button/ButtonIcon'
 import Suggest from './suggest'
-import YoutubeTrailer from '../../../youtube/YoutubeTrailer'
-import screenful from 'screenfull'
 import { useBrowseControlContext } from '../../../../context/browseControlContext'
+import { MOVIE_KEYS } from '../../../../constants/movieKeys'
+import { ASSET_TYPE } from '../../../../constants/assetType'
+import { useDispatch } from 'react-redux'
+import playerActions from '../../../../redux/actions/player/Action'
 
 const MovieModal = () => {
     const {
@@ -22,16 +24,30 @@ const MovieModal = () => {
         playerRef
     } = useBrowseControlContext()
 
-    const toggleFullScreen = () => {
-        const delayFn = setTimeout(() => {
-            if (playerRef.current) {
-                screenful.toggle(playerRef.current)
-            }
-        }, 500)
+    const dispatch = useDispatch()
 
-        return () => {
-            clearTimeout(delayFn)
-        }
+    const startPlayingMovie = () => {
+        const url = currentMovie?.assets?.find(
+            (asset) => (asset.type = ASSET_TYPE.VIDEO_ENCODE)
+        )?.url
+
+        dispatch(playerActions.setCurrentMedia({ ...currentMovie, url }))
+    }
+
+    const onClose = () => {
+        setTrailerPlaying(false)
+        setMoviePlaying(null)
+        setOpenModal(null)
+    }
+
+    const onPlay = () => {
+        setOpenModal(null)
+        setTrailerPlaying(false)
+        startPlayingMovie()
+        // Navigate to current URL with ?play=true
+        const currentUrl = new URL(window.location.href)
+        currentUrl.searchParams.set('play', 'true')
+        window.history.pushState({}, '', currentUrl)
     }
 
     return (
@@ -48,10 +64,7 @@ const MovieModal = () => {
                 <div className={'absolute top-6 right-6'}>
                     <ButtonIcon
                         icon={'close'}
-                        onClick={() => {
-                            setTrailerPlaying(false)
-                            setOpenModal(null)
-                        }}
+                        onClick={onClose}
                         style={{
                             width: '2rem',
                             height: '2rem'
@@ -66,19 +79,14 @@ const MovieModal = () => {
             <div className={'flex flex-col'}>
                 <div className={'flex gap-4 relative'}>
                     <div className={'w-full h-[32rem] rounded-lg bg-[#333]'}>
-                        <YoutubeTrailer videoId={currentMovie?.trailer} />
+                        {/*<YoutubeTrailer videoId={currentMovie?.trailer} />*/}
                     </div>
                     <div className={'movie-actions'}>
                         <div className={'flex gap-4'}>
                             <Button
                                 size={'large'}
                                 className={'btn-browse-light rounded'}
-                                onClick={() => {
-                                    setOpenModal(null)
-                                    setTrailerPlaying(false)
-                                    setMoviePlaying(true)
-                                    toggleFullScreen()
-                                }}
+                                onClick={onPlay}
                             >
                                 <div
                                     className={
@@ -121,8 +129,11 @@ const MovieModal = () => {
                 <div className={'px-12'}>
                     <MovieInfo movie={currentMovie} />
 
-                    {currentMovie?.type === 'series' && (
-                        <Episodes movie={currentMovie} />
+                    {currentMovie?.type === MOVIE_KEYS.TYPE.SERIES && (
+                        <Episodes
+                            movie={currentMovie}
+                            setMoviePlaying={setMoviePlaying}
+                        />
                     )}
 
                     <Suggest />

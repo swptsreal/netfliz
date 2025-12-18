@@ -13,9 +13,10 @@ import React from 'react'
 import TempRoot from './TempRoot'
 import TempLogin from './components/login/temp'
 import TempProfile from './components/profile/temp'
-import TempBrowseHome from './components/browse/home/temp'
 import TempSignUp from './components/signup/temp'
 import NotFound from './common/NotFound'
+import Browse from './components/browse/home'
+import GlobalPlayer from './components/player/v3'
 
 function App() {
     return (
@@ -33,7 +34,7 @@ function App() {
                         <Route path="login" element={<TempLogin />} />
                         <Route path="profile" element={<TempProfile />} />
                         <Route path="signup" element={<TempSignUp />} />
-                        <Route path="browse" element={<TempBrowseHome />}>
+                        <Route path="browse" element={<Browse />}>
                             <Route index element={<BrowseContent />} />
                             <Route path="search" element={<BrowseSearch />} />
                         </Route>
@@ -47,6 +48,7 @@ function App() {
                         />
                         <Route path="*" element={<NotFound />} />
                     </Routes>
+                    <GlobalPlayer />
                 </BrowserRouter>
             </AppContextProvider>
         </AuthedContextProvider>

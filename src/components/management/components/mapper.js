@@ -1,5 +1,5 @@
-import { MOVIE_KEYS } from '../../../constants/movieKeys'
 import { stripTypename } from '@apollo/client/utilities'
+import { ASSET_TYPE } from '../../../constants/assetType'
 
 export const mapPoster = (values) => {
     const posters = []
@@ -25,7 +25,7 @@ export const mapAssets = (values) => {
             url: values?.vUrl,
             drm: values?.vDrm,
             renditions: values?.vRendition,
-            assetType: MOVIE_KEYS.ASSET_TYPE.VIDEO
+            assetType: ASSET_TYPE.VIDEO
         })
     }
 
@@ -40,7 +40,7 @@ export const mapAssets = (values) => {
             url: values?.tUrl,
             drm: values?.tDrm,
             renditions: values?.tRendition,
-            assetType: MOVIE_KEYS.ASSET_TYPE.TRAILER
+            assetType: ASSET_TYPE.TRAILER
         })
     }
 
@@ -55,7 +55,7 @@ export const mapAssets = (values) => {
             url: values?.sUrl,
             drm: values?.sDrm,
             renditions: values?.sRendition,
-            assetType: MOVIE_KEYS.ASSET_TYPE.SUBTITLE
+            assetType: ASSET_TYPE.SUBTITLE
         })
     }
 
@@ -64,13 +64,13 @@ export const mapAssets = (values) => {
 
 export const mapFormValues = (data) => {
     const video = data?.assets?.find(
-        (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.VIDEO
+        (asset) => asset.assetType === ASSET_TYPE.VIDEO
     )
     const trailer = data?.assets?.find(
-        (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.TRAILER
+        (asset) => asset.assetType === ASSET_TYPE.TRAILER
     )
     const subtitles = data?.assets?.find(
-        (asset) => asset.assetType === MOVIE_KEYS.ASSET_TYPE.SUBTITLE
+        (asset) => asset.assetType === ASSET_TYPE.SUBTITLE
     )
 
     return {
