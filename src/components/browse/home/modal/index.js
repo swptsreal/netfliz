@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { Button, Divider, Modal } from 'antd'
 import MovieInfo from './info'
 import Episodes from './episodes'
@@ -10,49 +10,62 @@ import { useBrowseControlContext } from '../../../../context/browseControlContex
 import { MOVIE_KEYS } from '../../../../constants/movieKeys'
 import { ASSET_TYPE } from '../../../../constants/assetType'
 import { useDispatch } from 'react-redux'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLazyQuery } from '@apollo/client'
+import { GET_MOVIE_BY_ID } from '../../../../api/graphql/movie'
 import playerActions from '../../../../redux/actions/player/Action'
 
 const MovieModal = () => {
     const {
         currentMovie,
-        openModal,
-        setOpenModal,
-        setTrailerPlaying,
+        setCurrentMovie,
         trailerMuted,
         setTrailerMuted,
-        setMoviePlaying,
-        playerRef
+        setMoviePlaying
     } = useBrowseControlContext()
 
+    const [getMovieDetail] = useLazyQuery(GET_MOVIE_BY_ID)
+    const navigate = useNavigate()
+    const location = useLocation()
     const dispatch = useDispatch()
+    const [searchParams] = useSearchParams()
 
-    const startPlayingMovie = () => {
-        const url = currentMovie?.assets?.find(
-            (asset) => (asset.type = ASSET_TYPE.VIDEO_ENCODE)
-        )?.url
+    const movieId = useMemo(() => {
+        const match = location.pathname.match(/^\/(?:browse\/)?movie\/(\d+)$/)
+        return match ? match[1] : null
+    }, [location.pathname])
 
-        dispatch(playerActions.setCurrentMedia({ ...currentMovie, url }))
-    }
+    useEffect(() => {
+        if (movieId) {
+            getMovieDetail({ variables: { id: movieId } }).then(({ data }) => {
+                setCurrentMovie(data?.getMovieById)
+            })
+        }
+    }, [movieId])
 
     const onClose = () => {
-        setTrailerPlaying(false)
-        setMoviePlaying(null)
-        setOpenModal(null)
+        navigate(-1)
     }
 
     const onPlay = () => {
-        setOpenModal(null)
-        setTrailerPlaying(false)
-        startPlayingMovie()
-        // Navigate to current URL with ?play=true
-        const currentUrl = new URL(window.location.href)
-        currentUrl.searchParams.set('play', 'true')
-        window.history.pushState({}, '', currentUrl)
+        navigate(-1)
+
+        if (currentMovie?.type === MOVIE_KEYS.TYPE.MOVIE) {
+            // Navigate to current URL with ?play=true
+            searchParams.set('play', 'true')
+            navigate(`?${searchParams.toString()}`)
+
+            const url = currentMovie?.assets?.find(
+                (asset) => (asset.type = ASSET_TYPE.VIDEO_ENCODE)
+            )?.url
+
+            dispatch(playerActions.setCurrentMedia({ ...currentMovie, url }))
+        }
     }
 
     return (
         <Modal
-            open={openModal}
+            open={!!movieId}
             centered={true}
             width={850}
             style={{
@@ -99,7 +112,10 @@ const MovieModal = () => {
                                         }}
                                     />
                                     <p className={'text-xl font-semibold'}>
-                                        Play
+                                        {currentMovie?.type ===
+                                        MOVIE_KEYS.TYPE.MOVIE
+                                            ? 'Phát'
+                                            : 'Xem tiếp'}
                                     </p>
                                 </div>
                             </Button>

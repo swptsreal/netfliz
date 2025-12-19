@@ -12,12 +12,6 @@ const Browse = () => {
         <BrowseContextProvider>
             <BrowseControlContextProvider>
                 <ConfigProvider theme={browseTheme}>
-                    {/*<div*/}
-                    {/*    className={'browse-bg hero-image'}*/}
-                    {/*    style={{*/}
-                    {/*        backgroundImage: `url(${heroBG})`*/}
-                    {/*    }}*/}
-                    {/*/>*/}
                     <Layout>
                         <BrowseHeader />
 

@@ -37,6 +37,10 @@ function App() {
                         <Route path="browse" element={<Browse />}>
                             <Route index element={<BrowseContent />} />
                             <Route path="search" element={<BrowseSearch />} />
+                            <Route
+                                path="movie/:id"
+                                element={<BrowseContent />}
+                            />
                         </Route>
                         <Route
                             path="management/*"

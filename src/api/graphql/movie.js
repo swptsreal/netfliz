@@ -114,6 +114,16 @@ export const GET_MOVIE_BY_ID = gql`
                 type
                 url
             }
+            assets {
+                id
+                fileId
+                name
+                format
+                url
+                assetType
+                drm
+                renditions
+            }
         }
     }
 `

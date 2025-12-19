@@ -1,14 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import 'video.js/dist/video-js.css'
-import {
-    FullscreenIcon,
-    PauseIcon,
-    PipIcon,
-    PlayIcon,
-    SkipBackIcon,
-    SkipForwardIcon,
-    VolumeIcon
-} from './icon'
+import { FullscreenIcon, PauseIcon, PipIcon, PlayIcon, SkipBackIcon, SkipForwardIcon, VolumeIcon } from './icon'
 import QualitySelector from './quality'
 import PlaybackSpeed from './playback'
 import SubtitleSelector from './subtitle'
@@ -17,13 +9,16 @@ import ProgressBar from './progress'
 import videojs from 'video.js'
 import './player.css'
 import ResumePopup from './resume'
+import PropTypes from 'prop-types'
+import { LeftOutlined } from '@ant-design/icons'
 
 const JWPlayer = ({
     src,
     poster,
     autoplay = false,
-    className = '',
-    videoId
+    media,
+    onClose,
+    className = ''
 }) => {
     const videoRef = useRef(null)
     const playerRef = useRef(null)
@@ -49,9 +44,10 @@ const JWPlayer = ({
     const [savedProgress, setSavedProgress] = useState(null)
     const controlsTimeoutRef = useRef(null)
     const saveProgressIntervalRef = useRef(null)
+    const [isTheaterMode, setIsTheaterMode] = useState(true)
 
     // Generate unique video ID if not provided
-    const uniqueVideoId = videoId || `video_${btoa(src).slice(0, 20)}`
+    const uniqueVideoId = media?.id || `video_${btoa(src).slice(0, 20)}`
     const storageKey = `video_progress_${uniqueVideoId}`
 
     // Load saved progress
@@ -148,7 +144,7 @@ const JWPlayer = ({
     }
 
     useEffect(() => {
-        if (!videoRef.current || !videojs) return
+        if (!videoRef.current || !videojs || !src) return
 
         const player = videojs(videoRef.current, {
             controls: false,
@@ -236,7 +232,12 @@ const JWPlayer = ({
 
     useEffect(() => {
         const handleFullscreenChange = () => {
-            setIsFullscreen(!!document.fullscreenElement)
+            const isFullscreenNow = !!document.fullscreenElement
+            setIsFullscreen(isFullscreenNow)
+            // If exiting fullscreen, return to theater mode
+            if (!isFullscreenNow) {
+                setIsTheaterMode(true)
+            }
         }
 
         document.addEventListener('fullscreenchange', handleFullscreenChange)
@@ -284,12 +285,14 @@ const JWPlayer = ({
             } else if (container.webkitRequestFullscreen) {
                 container.webkitRequestFullscreen()
             }
+            setIsTheaterMode(true)
         } else {
             if (document.exitFullscreen) {
                 document.exitFullscreen()
             } else if (document.webkitExitFullscreen) {
                 document.webkitExitFullscreen()
             }
+            setIsTheaterMode(false)
         }
     }
 
@@ -356,13 +359,35 @@ const JWPlayer = ({
         }, 3000)
     }
 
+    const handleBack = () => {
+        onClose()
+    }
+
+    // Handle keyboard events
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                handleBack()
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+    }, [])
+
     return (
         <div
             ref={containerRef}
-            className={`relative bg-black overflow-hidden rounded-2xl shadow-2xl ${className}`}
             onMouseMove={handleMouseMove}
             onMouseLeave={() => isPlaying && setShowControls(false)}
-            style={{ aspectRatio: '16/9' }}
+            className={`relative bg-black overflow-hidden transition-all duration-300 ${
+                isTheaterMode
+                    ? 'w-full h-screen'
+                    : 'w-full max-w-[1600px] mx-auto'
+            } ${isFullscreen ? '!w-full !h-full !max-w-none' : ''}`}
+            style={{
+                aspectRatio: isFullscreen ? '16/9' : 'auto'
+            }}
         >
             {showResumePopup && savedProgress && (
                 <ResumePopup
@@ -383,6 +408,17 @@ const JWPlayer = ({
                 />
             </div>
 
+            {/*Title*/}
+            <div className="player-title-container">
+                <div
+                    onClick={handleBack}
+                    className={`player-back ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0'}`}
+                >
+                    <LeftOutlined className="player-back-icon" />
+                    <span className="player-title">{media?.name}</span>
+                </div>
+            </div>
+
             {/* Loading Spinner */}
             {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -392,12 +428,9 @@ const JWPlayer = ({
 
             {/* Big Play Button */}
             {!isPlaying && !isLoading && (
-                <div
-                    className="absolute inset-0 flex items-center justify-center cursor-pointer"
-                    onClick={togglePlay}
-                >
-                    <div className="w-20 h-20 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-2xl">
-                        <div className="w-10 h-10 text-white ml-1">
+                <div className="player-button" onClick={togglePlay}>
+                    <div className="play-btn">
+                        <div className="play-icon">
                             <PlayIcon />
                         </div>
                     </div>
@@ -406,7 +439,7 @@ const JWPlayer = ({
 
             {/* Custom Controls */}
             <div
-                className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent transition-opacity duration-300 ${
+                className={`player-control-container ${
                     showControls || !isPlaying ? 'opacity-100' : 'opacity-0'
                 }`}
             >
@@ -421,10 +454,7 @@ const JWPlayer = ({
                 {/* Control Buttons */}
                 <div className="flex items-center justify-between px-4 pb-4">
                     <div className="flex items-center gap-3">
-                        <button
-                            onClick={togglePlay}
-                            className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/20 rounded-lg transition-all"
-                        >
+                        <button onClick={togglePlay} className="control-button">
                             <div className="w-5 h-5">
                                 {isPlaying ? <PauseIcon /> : <PlayIcon />}
                             </div>
@@ -432,7 +462,7 @@ const JWPlayer = ({
 
                         <button
                             onClick={() => skip(-10)}
-                            className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/20 rounded-lg transition-all"
+                            className="control-button"
                         >
                             <div className="w-5 h-5">
                                 <SkipBackIcon />
@@ -441,7 +471,7 @@ const JWPlayer = ({
 
                         <button
                             onClick={() => skip(10)}
-                            className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/20 rounded-lg transition-all"
+                            className="control-button"
                         >
                             <div className="w-5 h-5">
                                 <SkipForwardIcon />
@@ -451,7 +481,7 @@ const JWPlayer = ({
                         <div className="flex items-center">
                             <button
                                 onClick={toggleMute}
-                                className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/20 rounded-lg transition-all"
+                                className="control-button"
                             >
                                 <div className="w-5 h-5">
                                     <VolumeIcon
@@ -490,10 +520,7 @@ const JWPlayer = ({
                             onChange={handleQualityChange}
                         />
 
-                        <button
-                            onClick={togglePip}
-                            className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/20 rounded-lg transition-all"
-                        >
+                        <button onClick={togglePip} className="control-button">
                             <div className="w-5 h-5">
                                 <PipIcon />
                             </div>
@@ -501,7 +528,7 @@ const JWPlayer = ({
 
                         <button
                             onClick={toggleFullscreen}
-                            className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/20 rounded-lg transition-all"
+                            className="control-button"
                         >
                             <div className="w-5 h-5">
                                 <FullscreenIcon isFullscreen={isFullscreen} />
@@ -512,6 +539,14 @@ const JWPlayer = ({
             </div>
         </div>
     )
+}
+
+JWPlayer.propTypes = {
+    src: PropTypes.string.isRequired,
+    poster: PropTypes.string,
+    autoplay: PropTypes.bool,
+    className: PropTypes.string,
+    videoId: PropTypes.string
 }
 
 export default JWPlayer

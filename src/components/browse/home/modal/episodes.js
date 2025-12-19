@@ -8,7 +8,7 @@ import { ASSET_TYPE } from '../../../../constants/assetType'
 import playerActions from '../../../../redux/actions/player/Action'
 import { useDispatch } from 'react-redux'
 
-const Episodes = ({ movie, setMoviePlaying }) => {
+const Episodes = ({ movie }) => {
     const dispatch = useDispatch()
     const [currentEpisode, setCurrentEpisode] = useState(null)
     const [dataSource, setDataSource] = useState([])

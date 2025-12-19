@@ -42,3 +42,122 @@
 .animate-scaleIn {
     animation: scaleIn 0.3s ease-out;
 }
+
+/* Player Controls */
+.player-back {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ffffff;
+    cursor: pointer;
+    background: linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.9),
+            rgba(0, 0, 0, 0.5),
+            rgba(0, 0, 0, 0)
+    );
+    transition: opacity 300ms ease;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+}
+
+.player-back:hover {
+    opacity: 0.7;
+}
+
+/* Player Title */
+.player-title-container {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 50;
+}
+
+.player-back-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.player-title {
+    font-size: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+}
+
+.play-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: white;
+    margin-left: 0.25rem;
+}
+
+.player-button {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    .play-btn {
+        width: 5rem;
+        height: 5rem;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: linear-gradient(
+                to bottom right,
+                #ef4444, /* red-500 */ #dc2626 /* red-600 */
+        );
+
+        border-radius: 9999px; /* rounded-full */
+
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); /* shadow-2xl */
+
+        transition: transform 150ms ease;
+    }
+
+    .play-btn:hover {
+        transform: scale(1.1);
+    }
+}
+
+/* Control */
+.player-control-container {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    background: linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.9),
+            rgba(0, 0, 0, 0.5),
+            rgba(0, 0, 0, 0)
+    );
+
+    transition: opacity 300ms ease;
+
+    .control-button {
+        width: 2.25rem;
+        height: 2.25rem;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: #ffffff;
+        border-radius: 0.5rem;
+
+        transition: all 150ms ease;
+    }
+
+    .control-button:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+}
