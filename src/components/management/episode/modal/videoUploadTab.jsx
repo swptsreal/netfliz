@@ -95,7 +95,7 @@ const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
 
             const formData = new FormData()
             formData.append('file', file)
-            formData.append('objectId', movie?.id)
+            formData.append('objectId', movie?.episodeId)
             formData.append('objectType', 2)
             formData.append('drm', values?.drm)
             formData.append('rendition', values?.rendition)
@@ -204,7 +204,7 @@ const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
 UploadMovie.propTypes = {
     videoFile: PropTypes.object,
     setVideoFile: PropTypes.func,
-    objectId: PropTypes.string,
+    movie: PropTypes.object,
     addMovieUploading: PropTypes.func
 }
 
