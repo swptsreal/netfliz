@@ -134,9 +134,7 @@ const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
             }
         }, 300)
 
-        // waitFormValues()
-
-        addMovieUploading(movie)
+        waitFormValues()
     }
 
     return (
