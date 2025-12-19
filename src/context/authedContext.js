@@ -17,7 +17,7 @@ export const useAuthedContext = () => {
 const AuthedContextProvider = ({ children }) => {
     const dispatch = useDispatch()
     const [authedUser, setAuthedUser] = useState(null)
-    const { user } = useSelector((state) => state.loginReducer)
+    const { user } = useSelector((state) => state.login)
     const jwtToken = window.localStorage.getItem('accessToken')
 
     useEffect(() => {

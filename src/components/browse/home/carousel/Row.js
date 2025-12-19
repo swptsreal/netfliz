@@ -3,8 +3,14 @@ import defaultCard from '../../../../assets/img/witcher.jpg'
 import React from 'react'
 import CarouselPopover from './Popover'
 import PropTypes from 'prop-types'
+import { IMAGE_TYPE } from '../../../../constants/imageType'
 
 const CarouselRow = ({ items }) => {
+    const getPoster = (item) => {
+        return item?.images?.find((image) => image.type === IMAGE_TYPE.POSTER)
+            ?.url
+    }
+
     return (
         <Row gutter={16} className={'h-40 px-8 pt-6'}>
             {items?.map((item, index) => (
@@ -24,7 +30,7 @@ const CarouselRow = ({ items }) => {
                             className={'carousel-card'}
                             cover={
                                 <img
-                                    src={item?.poster || defaultCard}
+                                    src={getPoster(item) || defaultCard}
                                     className={'w-full h-full'}
                                     alt={items?.title}
                                 />

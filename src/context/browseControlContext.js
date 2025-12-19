@@ -7,10 +7,13 @@ const BrowseControlContextProvider = ({ children }) => {
     const [currentMovie, setCurrentMovie] = useState(null)
     const [openModal, setOpenModal] = useState(false)
 
-    const [moviePlaying, setMoviePlaying] = useState(false)
+    const [moviePlaying, setMoviePlaying] = useState(null)
     const [trailerPlaying, setTrailerPlaying] = useState(false)
     const [trailerMuted, setTrailerMuted] = useState(false)
     const playerRef = useRef(null)
+
+    console.log('current movie', currentMovie)
+    console.log('movie playing', moviePlaying)
 
     const contextValue = useMemo(() => {
         return {

@@ -2,32 +2,14 @@ import { Card, Flex } from 'antd'
 import defaultCard from '../../../../assets/img/witcher.jpg'
 import React from 'react'
 import PropTypes from 'prop-types'
+import { useNavigate } from 'react-router-dom'
 import ButtonIcon from '../../../../custom/button/ButtonIcon'
-import screenful from 'screenfull'
-import { useBrowseControlContext } from '../../../../context/browseControlContext'
 import { useBrowseContext } from '../../../../context/browseContext'
+import { IMAGE_TYPE } from '../../../../constants/imageType'
 
 const CarouselPopover = ({ movie }) => {
+    const navigate = useNavigate()
     const { movieGenres } = useBrowseContext()
-    const {
-        setCurrentMovie,
-        setOpenModal,
-        setTrailerPlaying,
-        setMoviePlaying,
-        playerRef
-    } = useBrowseControlContext()
-
-    const toggleFullScreen = () => {
-        const delayFn = setTimeout(() => {
-            if (playerRef.current) {
-                screenful.toggle(playerRef.current)
-            }
-        }, 500)
-
-        return () => {
-            clearTimeout(delayFn)
-        }
-    }
 
     const getGenreTitle = (name) => {
         const genre = movieGenres?.find(
@@ -37,12 +19,25 @@ const CarouselPopover = ({ movie }) => {
         return genre?.description
     }
 
+    const getPoster = (item) => {
+        return item?.images?.find((image) => image.type === IMAGE_TYPE.POSTER)
+            ?.url
+    }
+
+    const handleShowMore = () => {
+        navigate(`movie/${movie.id}`)
+    }
+
+    const handlePlayMovie = () => {
+        navigate(`movie/${movie.id}?play=true`)
+    }
+
     return (
         <div className={'movie-details'}>
             <Card bordered={false} className={'w-full h-full carousel-card'}>
                 <Flex vertical className={'h-full w-full'}>
                     <img
-                        src={movie?.poster || defaultCard}
+                        src={getPoster(movie) || defaultCard}
                         alt={movie?.title}
                         className={'h-[60%]'}
                         style={{
@@ -83,10 +78,7 @@ const CarouselPopover = ({ movie }) => {
                             <Flex gap={16} align={'center'}>
                                 <ButtonIcon
                                     icon={'play'}
-                                    onClick={() => {
-                                        setMoviePlaying(true)
-                                        toggleFullScreen()
-                                    }}
+                                    onClick={handlePlayMovie}
                                 />
                                 <ButtonIcon
                                     icon={'plus'}
@@ -103,11 +95,7 @@ const CarouselPopover = ({ movie }) => {
                                 <ButtonIcon
                                     icon={'down'}
                                     tooltip={'More Info'}
-                                    onClick={() => {
-                                        setCurrentMovie(movie)
-                                        setOpenModal(true)
-                                        setTrailerPlaying(true)
-                                    }}
+                                    onClick={handleShowMore}
                                 />
                             </div>
                         </Flex>

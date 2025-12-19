@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { Route, Routes } from 'react-router-dom'
-import AdminHome from '../../components/management'
+import Management from '../../components/management'
 import MovieManagement from '../../components/management/movie'
 import UserManagement from '../../components/management/user'
 import NotFound from '../../common/NotFound'
@@ -10,7 +10,7 @@ import MovieEpisodeManagement from '../../components/management/episode'
 const ManagementRouter = () => {
     return (
         <Routes>
-            <Route path="/" element={<AdminHome />}>
+            <Route path="/" element={<Management />}>
                 <Route path="/movie/table" element={<MovieManagement />} />
                 <Route
                     path="/episode/table"

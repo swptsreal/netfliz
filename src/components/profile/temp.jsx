@@ -1,6 +1,5 @@
 import React from 'react'
-import AdvancedVideoPlayer from '../player/v2/AdvancedVideoPlayer'
-import VideoUpload from '../management/components/uploader/VideoUpload'
+import JWPlayer from '../player/v3/player'
 
 const TempProfile = () => {
     const onTimeUpdate = (time) => {
@@ -18,16 +17,20 @@ const TempProfile = () => {
     return (
         <div className="flex flex-col items-center justify-center overflow-auto">
             <p>Trang profile sẽ được cập nhật sau!</p>
-            <AdvancedVideoPlayer
-                videoSrc={'https://cdn.swpts.site/stream/movies/3/master.m3u8'}
-                movieId={51}
-                movieTitle={'Interstellar'}
-                onTimeUpdate={onTimeUpdate}
-                onEnded={onEnded}
-                onError={onError}
-            />
+            {/*<AdvancedVideoPlayer*/}
+            {/*    videoSrc={'https://cdn.swpts.site/stream/movies/3/master.m3u8'}*/}
+            {/*    movieId={51}*/}
+            {/*    movieTitle={'Interstellar'}*/}
+            {/*    onTimeUpdate={onTimeUpdate}*/}
+            {/*    onEnded={onEnded}*/}
+            {/*    onError={onError}*/}
+            {/*/>*/}
 
-            <VideoUpload />
+            <JWPlayer
+                src={'https://cdn.swpts.site/stream/movies/3/master.m3u8'}
+                poster={'https://cdn.swpts.site/stream/movies/3/poster.jpg'}
+                className="w-full h-full"
+            />
         </div>
     )
 }

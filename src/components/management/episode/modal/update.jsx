@@ -13,6 +13,7 @@ import { useMutation } from '@apollo/client'
 import { UPDATE_MOVIE_EPISODE } from '../../../../api/graphql/movieEpisode'
 import { mapEpisodeUpdate } from '../table/mapper'
 import UploadMovie from './videoUploadTab'
+import { useMainManagementContext } from '../../../../context/management/managementContext'
 
 const UpdateEpisodeModal = () => {
     const {
@@ -23,15 +24,24 @@ const UpdateEpisodeModal = () => {
         dataMovie,
         dataSuggest,
         refetchSuggest,
-        refetchEpisodes,
-        setMovieUploading
+        refetchEpisodes
     } = useMovieEpisodeContext()
+    const { addMovieUploading } = useMainManagementContext()
     const [form] = useForm()
     const [videoFile, setVideoFile] = useState({})
     const [trailerFile, setTrailerFile] = useState({})
     const [subtitleFile, setSubtitleFile] = useState({})
     const [encodeFile, setEncodeFile] = useState({})
     const [updateEpisode] = useMutation(UPDATE_MOVIE_EPISODE)
+
+    const movieUpload = useMemo(() => {
+        return {
+            name: dataMovie?.title,
+            episodeId: formData?.id,
+            episodeNumber: formData?.episodeNumber,
+            episodeName: formData?.name
+        }
+    }, [formData])
 
     const posterUrl = useMemo(() => {
         const posters = formData?.posters || []
@@ -129,9 +139,9 @@ const UpdateEpisodeModal = () => {
                 children: (
                     <UploadMovie
                         videoFile={encodeFile}
-                        objectId={formData?.id}
+                        movie={movieUpload}
                         setVideoFile={setEncodeFile}
-                        setMovieUploading={setMovieUploading}
+                        addMovieUploading={addMovieUploading}
                     />
                 )
             },

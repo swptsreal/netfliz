@@ -20,12 +20,21 @@ export const GET_MOVIES_BY_GENRES = gql`
                 countries
                 awards
                 metaScore
-                imdbVotes
                 type
                 images {
                     id
                     type
                     url
+                }
+                assets {
+                    id
+                    fileId
+                    name
+                    format
+                    url
+                    assetType
+                    drm
+                    renditions
                 }
                 categories
             }
@@ -104,6 +113,16 @@ export const GET_MOVIE_BY_ID = gql`
                 id
                 type
                 url
+            }
+            assets {
+                id
+                fileId
+                name
+                format
+                url
+                assetType
+                drm
+                renditions
             }
         }
     }
