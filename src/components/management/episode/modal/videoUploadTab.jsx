@@ -204,7 +204,7 @@ const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
 UploadMovie.propTypes = {
     videoFile: PropTypes.object,
     setVideoFile: PropTypes.func,
-    objectId: PropTypes.string,
+    movie: PropTypes.object,
     addMovieUploading: PropTypes.func
 }
 
