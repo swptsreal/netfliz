@@ -10,7 +10,7 @@ import { uploadGallery, uploadPoster } from '../../api/uploadFile/api'
 
 const { Text } = Typography
 
-const UploadImages = ({ form, title, type, maxCount }) => {
+const UploadImages = ({ form, title, type, maxCount, maxFileSize = 5 }) => {
     const [previewOpen, setPreviewOpen] = useState(false)
     const [previewImage, setPreviewImage] = useState('')
     const [fileList, setFileList] = useState([])
@@ -84,9 +84,11 @@ const UploadImages = ({ form, title, type, maxCount }) => {
             return false
         }
 
-        const isLt2M = file.size / 1024 / 1024 < 2
-        if (!isLt2M) {
-            message.error('Image must be smaller than 2MB!')
+        console.log('file size', file.size)
+
+        const validSize = file.size / 1024 / 1024 < maxFileSize
+        if (!validSize) {
+            message.error('Image must be smaller than 5MB!')
             return false
         }
 

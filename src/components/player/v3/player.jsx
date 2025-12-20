@@ -45,6 +45,7 @@ const JWPlayer = ({
     const controlsTimeoutRef = useRef(null)
     const saveProgressIntervalRef = useRef(null)
     const [isTheaterMode, setIsTheaterMode] = useState(true)
+    const [openVolumeSlider, setOpenVolumeSlider] = useState(false)
 
     // Generate unique video ID if not provided
     const uniqueVideoId = media?.id || `video_${btoa(src).slice(0, 20)}`
@@ -415,7 +416,7 @@ const JWPlayer = ({
                     className={`player-back ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0'}`}
                 >
                     <LeftOutlined className="player-back-icon" />
-                    <span className="player-title">{media?.name}</span>
+                    <span className="player-title">{media?.title}</span>
                 </div>
             </div>
 
@@ -478,7 +479,11 @@ const JWPlayer = ({
                             </div>
                         </button>
 
-                        <div className="flex items-center">
+                        <div
+                            className="flex items-center"
+                            onMouseEnter={() => setOpenVolumeSlider(true)}
+                            onMouseLeave={() => setOpenVolumeSlider(false)}
+                        >
                             <button
                                 onClick={toggleMute}
                                 className="control-button"
@@ -494,6 +499,7 @@ const JWPlayer = ({
                                 volume={volume}
                                 onChange={handleVolumeChange}
                                 isMuted={isMuted}
+                                openVolumeSlider={openVolumeSlider}
                             />
                         </div>
 

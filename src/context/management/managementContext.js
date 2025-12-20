@@ -12,14 +12,12 @@ const MainManagementContextProvider = ({ children }) => {
 
     const addMovieUploading = (movie) => {
         setMoviesUploading((prev) => {
-            if (prev.find((p) => p.objectId === movie.objectId)) {
+            if (prev.find((p) => p.id === movie.id)) {
                 return prev
             }
             return [...prev, movie]
         })
     }
-
-    console.log('movies', moviesUploading)
 
     const contextValue = useMemo(() => {
         return {

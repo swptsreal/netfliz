@@ -1,5 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Button, Col, DatePicker, Flex, Form, Input, message, Modal, Row, Tabs, Tooltip } from 'antd'
+import {
+    Button,
+    Col,
+    DatePicker,
+    Flex,
+    Form,
+    Input,
+    message,
+    Modal,
+    Row,
+    Tabs,
+    Tooltip
+} from 'antd'
 import { useMovieContext } from '../../../../context/management/movieContext'
 import dayjs from 'dayjs'
 import { CREATE_MOVIE, UPDATE_MOVIE } from '../../../../api/graphql/movie'
@@ -20,6 +32,7 @@ import { MOVIE_KEYS } from '../../../../constants/movieKeys'
 import { mapMovieFormValues, mapMovieUpdate } from '../table/mapper'
 import { isYoutubeUrl } from '../../../../utils'
 import { CountrySelect } from '../components/CountrySelect'
+import EncodeTab from '../../episode/modal/encodeTab'
 
 const UpdateMovieModal = () => {
     const {
@@ -44,12 +57,21 @@ const UpdateMovieModal = () => {
         [modalMode, openEditModal]
     )
 
+    const movieUpload = useMemo(() => {
+        return {
+            id: currentMovie?.id,
+            name: currentMovie?.title,
+            type: MOVIE_KEYS.TYPE_NUM.MOVIE
+        }
+    }, [currentMovie])
+
     const [createMovie, { loading: createLoading }] = useMutation(CREATE_MOVIE)
     const [updateMove, { loading: updateLoading, error }] =
         useMutation(UPDATE_MOVIE)
 
+    console.log('current movie', currentMovie)
+
     const delayUpdate = debounce((values) => {
-        console.log('values', values)
         const movieUpdate = mapMovieUpdate(values, currentMovie?.id, released)
         if (modalMode === FORM_KEYS.UPDATE) {
             updateMove({
@@ -91,7 +113,7 @@ const UpdateMovieModal = () => {
     useEffect(() => {
         if (currentMovie) {
             setReleased(dayjs(currentMovie?.released))
-            setMovieType(currentMovie?.movieType)
+            setMovieType(currentMovie?.type)
             const formValues = mapMovieFormValues(currentMovie)
 
             setFileUpload(formValues)
@@ -146,10 +168,10 @@ const UpdateMovieModal = () => {
             key: '1',
             label: 'Video',
             children: (
-                <EpisodeVideoTab
-                    form={form}
+                <EncodeTab
                     videoFile={videoFile}
                     setVideoFile={setVideoFile}
+                    movie={movieUpload}
                 />
             )
         },

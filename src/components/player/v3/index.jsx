@@ -10,7 +10,7 @@ const GlobalPlayer = () => {
         (state) => state.player
     )
 
-    if (!currentMedia || !isPlayerOpen) {
+    if (!currentMedia?.url || !isPlayerOpen) {
         return null
     }
 

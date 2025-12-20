@@ -4,10 +4,17 @@ import { uploadMovieToEncoder } from '../../../../api/uploadFile/api'
 import { useForm } from 'antd/es/form/Form'
 import { getVideoMetadata } from '../../../../utils'
 import PropTypes from 'prop-types'
-import { debounce } from 'lodash'
+import { debounce, isEmpty } from 'lodash'
+import { useMemo } from 'react'
+import { useMainManagementContext } from '../../../../context/management/managementContext'
 
-const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
+const UploadEncode = ({ videoFile = null, setVideoFile, movie }) => {
     const [form] = useForm()
+    const { addMovieUploading } = useMainManagementContext()
+
+    const videoFiles = useMemo(() => {
+        return isEmpty(videoFile) ? null : [videoFile]
+    }, [videoFile])
 
     const handleChange = async ({ file, fileList }) => {
         if (!fileList || fileList.length === 0) {
@@ -89,14 +96,14 @@ const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
         })
     }
 
-    const handleUploadVideo = ({ file, onSuccess, onError, onProgress }) => {
-        const waitFormValues = debounce(() => {
+    const handleUploadVideo = debounce(
+        ({ file, onSuccess, onError, onProgress }) => {
             const values = form.getFieldsValue()
 
             const formData = new FormData()
             formData.append('file', file)
-            formData.append('objectId', movie?.episodeId)
-            formData.append('objectType', 2)
+            formData.append('objectId', movie?.id)
+            formData.append('objectType', movie?.type)
             formData.append('drm', values?.drm)
             formData.append('rendition', values?.rendition)
 
@@ -132,10 +139,9 @@ const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
                     console.log('Upload aborted')
                 }
             }
-        }, 300)
-
-        waitFormValues()
-    }
+        },
+        300
+    )
 
     return (
         <Row gutter={[16, 16]}>
@@ -143,7 +149,7 @@ const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
                 <Upload
                     accept="video/*"
                     listType="picture"
-                    fileList={videoFile ? [videoFile] : []}
+                    fileList={videoFiles}
                     onChange={handleChange}
                     onRemove={handleRemove}
                     maxCount={1}
@@ -201,11 +207,10 @@ const UploadMovie = ({ videoFile, setVideoFile, movie, addMovieUploading }) => {
     )
 }
 
-UploadMovie.propTypes = {
+UploadEncode.propTypes = {
     videoFile: PropTypes.object,
     setVideoFile: PropTypes.func,
-    movie: PropTypes.object,
-    addMovieUploading: PropTypes.func
+    movie: PropTypes.object
 }
 
-export default UploadMovie
+export default UploadEncode

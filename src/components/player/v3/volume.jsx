@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 
-const VolumeSlider = ({ volume, onChange, isMuted }) => {
-    const [isHovered, setIsHovered] = useState(false)
+const VolumeSlider = ({ volume, onChange, isMuted, openVolumeSlider }) => {
     const sliderRef = useRef(null)
 
     const handleClick = (e) => {
@@ -15,14 +14,10 @@ const VolumeSlider = ({ volume, onChange, isMuted }) => {
     }
 
     return (
-        <div
-            className="relative flex items-center"
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-        >
+        <div className="relative flex items-center">
             <div
                 className={`overflow-hidden transition-all duration-300 ${
-                    isHovered ? 'w-20 ml-2' : 'w-0'
+                    openVolumeSlider ? 'w-20 ml-2' : 'w-0'
                 }`}
             >
                 <div

@@ -43,18 +43,19 @@ const Episodes = ({ movie }) => {
     }
 
     const startPlayingEpisode = (episode) => {
-        const asset = episode?.assets?.find(
+        const assetUrl = episode?.assets?.find(
             (asset) => asset.assetType === ASSET_TYPE.VIDEO_ENCODE
-        )
+        )?.url
+
+        if (!assetUrl) {
+            console.error('Không tìm thấy URL video')
+            return
+        }
 
         dispatch(
             playerActions.setCurrentMedia({
-                name: movie?.title,
-                episodeId: episode?.id,
-                episodeName: episode?.name,
-                episodeNumber: episode?.episodeNumber,
-                episodeDescription: episode?.description,
-                url: asset?.url
+                ...episode,
+                url: assetUrl
             })
         )
     }
