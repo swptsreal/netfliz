@@ -1,5 +1,4 @@
 import Cookies from 'js-cookie'
-import { BASE_DOMAIN } from '../config/Url'
 
 export function saveToken(data) {
     localStorage.setItem('accessToken', data?.accessToken)
@@ -7,16 +6,16 @@ export function saveToken(data) {
 }
 
 export function removeTokens() {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('accessToken')
+    localStorage.removeItem('refreshToken')
 }
 
 export function getAccessToken() {
-    return localStorage.getItem('accessToken');
+    return localStorage.getItem('accessToken')
 }
 
 export function getRefreshToken() {
-    return localStorage.getItem('refreshToken');
+    return localStorage.getItem('refreshToken')
 }
 
 export function clearLocalData() {
@@ -32,13 +31,6 @@ export const getLocalJwtToken = () => {
         return null
     }
     return `Bearer ${localToken}`
-}
-
-export const updateCookie = (accessToken) => {
-    Cookies.set('accessToken', accessToken, {
-        expires: 30,
-        domain: BASE_DOMAIN
-    })
 }
 
 export const getLanguage = () => {

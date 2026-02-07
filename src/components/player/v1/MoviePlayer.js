@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react'
 import ReactPlayer from 'react-player'
-import { AMAZON_S3_BUCKET } from '../../../config/Url'
 import Control from './control/control'
 import { formatTime } from './control/utils'
 
@@ -108,7 +107,7 @@ const MoviePlayer = ({ ref, fullScreen = false }) => {
             <div className={'player-wrapper'}>
                 <ReactPlayer
                     ref={videoPlayerRef}
-                    url={`${AMAZON_S3_BUCKET}/the+witcher.mp4`}
+                    url={`/the+witcher.mp4`}
                     width={'100%'}
                     height={'100%'}
                     controls={false}
