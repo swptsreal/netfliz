@@ -12,8 +12,8 @@ import { IMAGE_TYPE } from '../../../../constants/imageType'
 import { useMutation } from '@apollo/client'
 import { UPDATE_MOVIE_EPISODE } from '../../../../api/graphql/movieEpisode'
 import { mapEpisodeUpdate } from '../table/mapper'
-import UploadMovie from './videoUploadTab'
-import { useMainManagementContext } from '../../../../context/management/managementContext'
+import UploadEncode from './encodeTab'
+import { MOVIE_KEYS } from '../../../../constants/movieKeys'
 
 const UpdateEpisodeModal = () => {
     const {
@@ -26,18 +26,18 @@ const UpdateEpisodeModal = () => {
         refetchSuggest,
         refetchEpisodes
     } = useMovieEpisodeContext()
-    const { addMovieUploading } = useMainManagementContext()
     const [form] = useForm()
-    const [videoFile, setVideoFile] = useState({})
-    const [trailerFile, setTrailerFile] = useState({})
-    const [subtitleFile, setSubtitleFile] = useState({})
-    const [encodeFile, setEncodeFile] = useState({})
+    const [videoFile, setVideoFile] = useState(null)
+    const [trailerFile, setTrailerFile] = useState(null)
+    const [subtitleFile, setSubtitleFile] = useState(null)
+    const [encodeFile, setEncodeFile] = useState(null)
     const [updateEpisode] = useMutation(UPDATE_MOVIE_EPISODE)
 
     const movieUpload = useMemo(() => {
         return {
+            id: formData?.id,
             name: dataMovie?.title,
-            episodeId: formData?.id,
+            type: MOVIE_KEYS.TYPE_NUM.SERIES,
             episodeNumber: formData?.episodeNumber,
             episodeName: formData?.name
         }
@@ -63,13 +63,13 @@ const UpdateEpisodeModal = () => {
     // Cleanup object URLs when component unmounts or when form data changes
     useEffect(() => {
         return () => {
-            if (videoFile.originFileObj && videoFile.url) {
+            if (videoFile?.originFileObj && videoFile?.url) {
                 URL.revokeObjectURL(videoFile.url)
             }
-            if (trailerFile.originFileObj && trailerFile.url) {
+            if (trailerFile?.originFileObj && trailerFile?.url) {
                 URL.revokeObjectURL(trailerFile.url)
             }
-            if (subtitleFile.originFileObj && subtitleFile.url) {
+            if (subtitleFile?.originFileObj && subtitleFile?.url) {
                 URL.revokeObjectURL(subtitleFile.url)
             }
         }
@@ -114,9 +114,10 @@ const UpdateEpisodeModal = () => {
     const onCancel = () => {
         setFormMode(FORM_KEYS.NONE)
         setFormData({})
-        setVideoFile({})
-        setTrailerFile({})
-        setSubtitleFile({})
+        setVideoFile(null)
+        setTrailerFile(null)
+        setSubtitleFile(null)
+        setEncodeFile(null)
         form.resetFields()
     }
 
@@ -137,11 +138,10 @@ const UpdateEpisodeModal = () => {
                 key: '2',
                 label: 'Encode',
                 children: (
-                    <UploadMovie
+                    <UploadEncode
                         videoFile={encodeFile}
                         movie={movieUpload}
                         setVideoFile={setEncodeFile}
-                        addMovieUploading={addMovieUploading}
                     />
                 )
             },

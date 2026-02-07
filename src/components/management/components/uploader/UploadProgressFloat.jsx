@@ -19,7 +19,7 @@ const UploadProgressFloat = ({ movies = [], onComplete, onError, onClose }) => {
                     ?.filter(
                         (movie) =>
                             !prevUploads.some(
-                                (upload) => upload.episodeId === movie.episodeId
+                                (upload) => upload.id === movie.id
                             )
                     )
                     .map((movie) => ({
@@ -35,9 +35,7 @@ const UploadProgressFloat = ({ movies = [], onComplete, onError, onClose }) => {
     const handleComplete = (id) => {
         setActiveUploads((prev) =>
             prev.map((upload) =>
-                upload.episodeId === id
-                    ? { ...upload, status: 'completed' }
-                    : upload
+                upload.id === id ? { ...upload, status: 'completed' } : upload
             )
         )
         onComplete?.(id)
@@ -46,7 +44,7 @@ const UploadProgressFloat = ({ movies = [], onComplete, onError, onClose }) => {
     const handleError = (id, error) => {
         setActiveUploads((prev) =>
             prev.map((upload) =>
-                upload.episodeId === id
+                upload.id === id
                     ? { ...upload, status: 'error', error }
                     : upload
             )
@@ -142,7 +140,7 @@ const UploadProgressFloat = ({ movies = [], onComplete, onError, onClose }) => {
                     dataSource={activeUploads}
                     renderItem={(upload) => (
                         <List.Item
-                            key={upload.episodeId}
+                            key={upload.id}
                             style={{
                                 padding: '12px 16px',
                                 borderBottom: '1px solid #f0f0f0',
@@ -160,27 +158,28 @@ const UploadProgressFloat = ({ movies = [], onComplete, onError, onClose }) => {
                                             justifyContent: 'space-between'
                                         }}
                                     >
-                                        <Text ellipsis>
+                                        <Text
+                                            ellipsis
+                                            title={
+                                                upload.name +
+                                                ' - ' +
+                                                upload?.episodeName
+                                            }
+                                        >
                                             {upload.name} -{' '}
                                             {upload?.episodeName}
                                         </Text>
-                                        {upload.status === 'error' && (
-                                            <Text type="danger">Error</Text>
-                                        )}
                                     </div>
                                 }
                                 description={
                                     <div style={{ marginTop: 8 }}>
                                         <UploadProgress
-                                            objectId={upload.episodeId}
+                                            objectId={upload.id}
                                             onComplete={() =>
-                                                handleComplete(upload.episodeId)
+                                                handleComplete(upload.id)
                                             }
                                             onError={(error) =>
-                                                handleError(
-                                                    upload.episodeId,
-                                                    error
-                                                )
+                                                handleError(upload.id, error)
                                             }
                                         />
                                     </div>

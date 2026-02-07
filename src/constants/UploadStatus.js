@@ -1,0 +1,5 @@
+export const UPLOAD_STATUS = {
+    UPLOADING: 'UPLOADING',
+    COMPLETED: 'COMPLETED',
+    FAILED: 'FAILED'
+}

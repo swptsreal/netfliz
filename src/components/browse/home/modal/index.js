@@ -48,15 +48,13 @@ const MovieModal = () => {
     }
 
     const onPlay = () => {
-        navigate(-1)
-
         if (currentMovie?.type === MOVIE_KEYS.TYPE.MOVIE) {
             // Navigate to current URL with ?play=true
             searchParams.set('play', 'true')
             navigate(`?${searchParams.toString()}`)
 
             const url = currentMovie?.assets?.find(
-                (asset) => (asset.type = ASSET_TYPE.VIDEO_ENCODE)
+                (asset) => asset.assetType === ASSET_TYPE.VIDEO_ENCODE
             )?.url
 
             dispatch(playerActions.setCurrentMedia({ ...currentMovie, url }))

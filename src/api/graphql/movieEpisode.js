@@ -9,11 +9,12 @@ export const GET_MOVIE_EPISODES = gql`
             totalPages
             items {
                 id
-                episodeNumber
                 name
                 description
                 runtime
                 metadata
+                episodeNumber
+                episodeOrder
                 assets {
                     id
                     fileId
@@ -53,11 +54,12 @@ export const UPDATE_MOVIE_EPISODE = gql`
     ) {
         updateMovieEpisode(movieId: $movieId, movieEpisode: $movieEpisode) {
             id
-            episodeNumber
             name
             description
             runtime
             metadata
+            episodeNumber
+            episodeOrder
             assets {
                 id
                 name

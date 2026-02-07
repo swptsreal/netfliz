@@ -1,8 +1,9 @@
 import { Button, Col, Form, Input, Row, Tooltip, Upload } from 'antd'
 import { QuestionCircleOutlined, UploadOutlined } from '@ant-design/icons'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { getVideoMetadata, getYoutubeId, isYoutubeUrl } from '../../../../utils'
 import { uploadMovie } from '../../../../api/uploadFile/api'
+import { isEmpty } from 'lodash'
 
 const EpisodeVideoTab = ({
     form,
@@ -17,6 +18,10 @@ const EpisodeVideoTab = ({
     const urlKey = `${itemName}Url`
     const drmKey = `${itemName}Drm`
     const renditionKey = `${itemName}Rendition`
+
+    const videoFiles = useMemo(() => {
+        return isEmpty(videoFile) ? null : [videoFile]
+    }, [videoFile])
 
     const handleChange = async ({ file, fileList }) => {
         if (!fileList || fileList.length === 0) {
@@ -196,7 +201,7 @@ const EpisodeVideoTab = ({
                     <Upload
                         accept="video/*"
                         listType="picture"
-                        fileList={videoFile ? [videoFile] : []}
+                        fileList={videoFiles}
                         onChange={handleChange}
                         onRemove={handleRemove}
                         maxCount={1}
